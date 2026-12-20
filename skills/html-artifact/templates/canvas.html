@@ -3,286 +3,580 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Canvas Studio — HTML Prototype Board</title>
+  <title>HTML Artifact — Canvas</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
   <style>
     :root {
-      --bg: #eef1f5;
-      --dot: rgba(15, 23, 42, 0.13);
-      --chrome: rgba(255, 255, 255, 0.86);
+      --bg: #f1f2f5;
+      --dot: rgba(15, 23, 42, 0.14);
+      --chrome: rgba(255, 255, 255, 0.90);
       --chrome-solid: #ffffff;
-      --surface: #f5f7fa;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: rgba(15, 23, 42, 0.10);
-      --border-strong: rgba(15, 23, 42, 0.20);
-      --accent: #0f62fe;
-      --accent-soft: rgba(15, 98, 254, 0.12);
-      --flow: #0f62fe;
-      --shadow: 0 22px 52px -18px rgba(15, 23, 42, 0.24), 0 4px 14px -4px rgba(15, 23, 42, 0.08);
+      --surface: #eceef2;
+      --text: #111318;
+      --muted: #646a76;
+      --border: rgba(17, 19, 24, 0.10);
+      --border-strong: rgba(17, 19, 24, 0.22);
+      --accent: #ED1F4A;
+      --accent-soft: rgba(237, 31, 74, 0.12);
+      --accent-ink: #ffffff;
+      --flow: #ED1F4A;
+      --measure: #ED1F4A;
+      --inspect: #0ea5e9;
+      --logo-ink: #111318;
+      --shadow: 0 24px 56px -18px rgba(15, 23, 42, 0.22), 0 4px 14px -4px rgba(15, 23, 42, 0.08);
       --font: "Plus Jakarta Sans", "IBM Plex Sans Arabic", sans-serif;
       --mono: "JetBrains Mono", monospace;
     }
     [data-theme="dark"] {
-      --bg: #0c0f14;
+      --bg: #09090c;
       --dot: rgba(255, 255, 255, 0.09);
-      --chrome: rgba(19, 24, 32, 0.86);
-      --chrome-solid: #141922;
-      --surface: #1b222e;
-      --text: #f1f5f9;
-      --muted: #8b98ab;
-      --border: rgba(255, 255, 255, 0.10);
+      --chrome: rgba(16, 17, 22, 0.90);
+      --chrome-solid: #121319;
+      --surface: #1b1d25;
+      --text: #f4f4f6;
+      --muted: #8b8f9c;
+      --border: rgba(255, 255, 255, 0.09);
       --border-strong: rgba(255, 255, 255, 0.20);
-      --accent: #38bdf8;
-      --accent-soft: rgba(56, 189, 248, 0.16);
-      --flow: #38bdf8;
-      --shadow: 0 28px 66px -18px rgba(0, 0, 0, 0.68), 0 4px 16px -4px rgba(0, 0, 0, 0.42);
+      --accent: #ED1F4A;
+      --accent-soft: rgba(237, 31, 74, 0.18);
+      --accent-ink: #ffffff;
+      --flow: #ED1F4A;
+      --measure: #ff476c;
+      --inspect: #38bdf8;
+      --logo-ink: #ffffff;
+      --shadow: 0 30px 70px -18px rgba(0, 0, 0, 0.72), 0 4px 16px -4px rgba(0, 0, 0, 0.44);
     }
 
     * { box-sizing: border-box; }
-    html, body { height: 100%; margin: 0; overflow: hidden; font-family: var(--font); color: var(--text); background: var(--bg); }
+    html, body {
+      height: 100%; margin: 0; overflow: hidden;
+      font-family: var(--font); color: var(--text); background: var(--bg);
+    }
 
-    /* Minimal Top Floating Toolbar (No Redundant Sidebar) */
+    body.ui-hidden .toolbar,
+    body.ui-hidden .bottom-pill,
+    body.ui-hidden .inspect-panel,
+    body.ui-hidden .export-menu,
+    body.ui-hidden .ruler-x,
+    body.ui-hidden .ruler-y {
+      opacity: 0; pointer-events: none; transform: translateY(-10px);
+    }
+
+    /* Minimal Top Floating Canvas Toolbar */
     .toolbar {
       position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 40;
-      height: 44px; padding: 0 10px; border-radius: 999px; max-width: calc(100vw - 24px);
-      background: var(--chrome); backdrop-filter: blur(22px) saturate(170%);
-      -webkit-backdrop-filter: blur(22px) saturate(170%);
+      height: 44px; padding: 0 10px 0 12px; border-radius: 999px;
+      max-width: calc(100vw - 24px); overflow-x: auto; scrollbar-width: none;
+      background: var(--chrome); backdrop-filter: blur(22px) saturate(175%);
+      -webkit-backdrop-filter: blur(22px) saturate(175%);
       border: 1px solid var(--border);
-      display: flex; align-items: center; gap: 6px;
-      box-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.30);
+      display: flex; align-items: center; gap: 5px;
+      box-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.40);
+      transition: opacity 160ms, transform 160ms;
     }
-    .brand {
-      font-weight: 650; font-size: 13px; letter-spacing: -0.015em;
-      white-space: nowrap; padding: 0 8px 0 6px;
+    .toolbar::-webkit-scrollbar { display: none; }
+
+    .ha-brand { display: inline-flex; align-items: center; gap: 8px; padding-right: 6px; flex-shrink: 0; }
+    .ha-logo { height: 15px; width: auto; display: block; }
+    .brand-divider { width: 1px; height: 14px; background: var(--border-strong); }
+    .brand-title {
+      font-size: 12.5px; font-weight: 600; letter-spacing: -0.01em;
+      white-space: nowrap; color: var(--text); max-width: 150px;
+      overflow: hidden; text-overflow: ellipsis;
     }
     .sep { width: 1px; height: 18px; background: var(--border); margin: 0 2px; flex-shrink: 0; }
 
     .btn {
-      height: 30px; padding: 0 10px; border-radius: 999px; border: 1px solid transparent;
-      background: transparent; color: var(--text); font: inherit; font-size: 12px; font-weight: 550;
+      height: 30px; padding: 0 9px; border-radius: 999px; border: 1px solid transparent;
+      background: transparent; color: var(--text); font: inherit; font-size: 12px; font-weight: 500;
       display: inline-flex; align-items: center; gap: 5px; cursor: pointer; white-space: nowrap;
-      transition: background 120ms, border-color 120ms, color 120ms;
+      flex-shrink: 0; transition: background 120ms, border-color 120ms, color 120ms;
     }
     .btn:hover { background: var(--surface); border-color: var(--border); }
-    .btn.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
-    .btn.primary { background: var(--accent); color: #08121c; font-weight: 650; }
-    [data-theme="light"] .btn.primary { color: #ffffff; }
+    .btn.active { background: var(--accent-soft); color: var(--accent); border-color: rgba(237,31,74,0.45); }
+    .btn.primary { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+    .btn.primary:hover { background: #d61840; border-color: transparent; }
     .btn.icon { width: 30px; padding: 0; justify-content: center; }
-
-    .seg {
-      display: inline-flex; background: var(--surface); padding: 2px; border-radius: 999px;
-      border: 1px solid var(--border); gap: 2px;
-    }
-    .seg .btn { height: 24px; padding: 0 9px; border: 0; }
-    .seg .btn.active { background: var(--chrome-solid); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.18); }
 
     .zoom-readout {
       font-family: var(--mono); font-size: 11px; color: var(--muted);
-      min-width: 40px; text-align: center; font-variant-numeric: tabular-nums;
+      min-width: 42px; text-align: center; font-variant-numeric: tabular-nums;
+      cursor: pointer; padding: 4px 2px; border-radius: 6px;
+    }
+    .zoom-readout:hover { color: var(--text); background: var(--surface); }
+
+    /* Export Dropdown Popover */
+    .export-menu {
+      position: fixed; top: 64px; right: 20px; z-index: 48; width: 276px;
+      background: var(--chrome-solid); border: 1px solid var(--border-strong);
+      border-radius: 16px; padding: 8px; display: none; flex-direction: column; gap: 3px;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.55);
+    }
+    .export-menu.open { display: flex; }
+    .em-label { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; padding: 6px 10px 4px; }
+    .em-item {
+      width: 100%; border: 0; background: transparent; color: var(--text); font: inherit;
+      text-align: left; padding: 8px 10px; border-radius: 10px; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 500;
+    }
+    .em-item:hover { background: var(--surface); }
+    .em-sub { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+
+    /* Bottom Figma Tool Dock */
+    .bottom-pill {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 40;
+      height: 38px; padding: 4px; border-radius: 999px;
+      background: var(--chrome); backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px); border: 1px solid var(--border);
+      display: flex; align-items: center; gap: 3px;
+      box-shadow: 0 10px 26px -8px rgba(0,0,0,0.42);
+      transition: opacity 160ms, transform 160ms;
+    }
+    .tool-btn {
+      height: 28px; padding: 0 10px; border-radius: 999px; border: 0;
+      background: transparent; color: var(--muted); font: inherit; font-size: 11.5px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 5px; cursor: pointer; white-space: nowrap;
+    }
+    .tool-btn:hover { color: var(--text); background: var(--surface); }
+    .tool-btn.active { background: var(--accent); color: #ffffff; }
+    .tool-btn.active.inspect-active { background: var(--inspect); color: #08121c; }
+    .kbd {
+      font-family: var(--mono); font-size: 10px; padding: 1px 4px; border-radius: 4px;
+      background: rgba(128,128,128,0.18); color: inherit; opacity: 0.85;
     }
 
-    /* Full-Bleed Infinite Viewport */
+    /* Dev Inspect Right Floating Panel (D tool) */
+    .inspect-panel {
+      position: fixed; top: 68px; right: 14px; bottom: 64px; width: 292px; z-index: 44;
+      background: var(--chrome); backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px); border: 1px solid var(--border-strong);
+      border-radius: 18px; padding: 14px; display: none; flex-direction: column; gap: 12px;
+      overflow-y: auto; box-shadow: 0 22px 54px rgba(0,0,0,0.48);
+    }
+    .inspect-panel.open { display: flex; }
+    .ip-head { display: flex; align-items: center; justify-content: space-between; }
+    .ip-tag { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--inspect); }
+    .ip-sec { border-top: 1px solid var(--border); padding-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .ip-sec-title { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .ip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .ip-kv { background: var(--surface); border-radius: 8px; padding: 6px 8px; }
+    .ip-k { font-size: 10px; color: var(--muted); }
+    .ip-v { font-family: var(--mono); font-size: 11.5px; font-weight: 600; margin-top: 2px; word-break: break-all; }
+    .ip-swatch-row { display: flex; align-items: center; justify-content: space-between; font-family: var(--mono); font-size: 11px; padding: 5px 8px; border-radius: 8px; background: var(--surface); cursor: pointer; }
+    .ip-swatch { width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--border-strong); flex-shrink: 0; }
+    .ip-code { background: #0b0d12; color: #dbeafe; border-radius: 10px; padding: 10px; font-family: var(--mono); font-size: 10.5px; line-height: 1.5; overflow-x: auto; margin: 0; white-space: pre-wrap; }
+    .inspect-hover-box {
+      position: fixed; z-index: 42; pointer-events: none; display: none;
+      border: 1.5px solid var(--inspect); background: rgba(56, 189, 248, 0.12);
+    }
+    .inspect-hover-tag {
+      position: absolute; top: -20px; left: 0; background: var(--inspect); color: #08121c;
+      font-family: var(--mono); font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 4px; white-space: nowrap;
+    }
+
+    /* Review Comment Pin & Thread Card (C tool) */
+    .pin {
+      position: absolute; z-index: 25; width: 26px; height: 26px; margin: -26px 0 0 -13px;
+      border-radius: 50% 50% 50% 4px; transform: rotate(-45deg);
+      background: var(--accent); color: #fff; border: 2px solid #fff;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.45); cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--mono); font-size: 11px; font-weight: 700;
+    }
+    .pin span { transform: rotate(45deg); }
+    .pin.resolved { background: #16a34a; opacity: 0.72; }
+    .pin-popover {
+      position: fixed; z-index: 50; width: 280px; background: var(--chrome-solid);
+      border: 1px solid var(--border-strong); border-radius: 14px; padding: 12px;
+      box-shadow: 0 22px 50px rgba(0,0,0,0.55); display: none; flex-direction: column; gap: 8px;
+    }
+    .pin-popover.open { display: flex; }
+    .pin-msg { font-size: 12.5px; line-height: 1.45; background: var(--surface); padding: 8px 10px; border-radius: 9px; }
+    .pin-input {
+      width: 100%; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+      border-radius: 9px; padding: 7px 9px; font: inherit; font-size: 12px; outline: none;
+    }
+
+    /* Pixel Diff Overlay Controls */
+    .diff-overlay {
+      position: absolute; inset: 0; z-index: 15; pointer-events: none; overflow: hidden;
+    }
+    .diff-overlay img {
+      position: absolute; top: 0; left: 0; width: 100%; height: auto; display: block;
+    }
+    .diff-bar {
+      position: absolute; top: 8px; left: 8px; right: 8px; z-index: 22;
+      background: rgba(12, 13, 18, 0.90); color: #fff; border-radius: 10px;
+      padding: 6px 10px; display: flex; align-items: center; gap: 8px; font-size: 11px;
+      border: 1px solid rgba(255,255,255,0.16);
+    }
+    .diff-bar input[type="range"] { width: 64px; accent-color: var(--accent); }
+
+    /* Infinite Viewport */
     .viewport {
-      position: fixed; inset: 0; overflow: hidden; cursor: grab;
+      position: fixed; inset: 0; overflow: hidden; cursor: default;
       background-image: radial-gradient(var(--dot) 1.25px, transparent 1.25px);
       background-size: 24px 24px;
     }
-    .viewport.panning { cursor: grabbing; }
-    .viewport.interact-mode { cursor: default; }
+    .viewport.no-grid { background-image: none; }
+    .viewport.hand-tool { cursor: grab; }
+    .viewport.comment-tool { cursor: crosshair; }
+    .viewport.panning { cursor: grabbing !important; }
 
-    .world {
-      position: absolute; top: 0; left: 0; transform-origin: 0 0;
-      will-change: transform;
+    .ruler-x, .ruler-y {
+      position: fixed; z-index: 35; pointer-events: none;
+      background: var(--chrome); border-color: var(--border); display: none;
+    }
+    body.show-rulers .ruler-x, body.show-rulers .ruler-y { display: block; }
+    .ruler-x { top: 0; left: 20px; right: 0; height: 20px; border-bottom: 1px solid var(--border); }
+    .ruler-y { top: 20px; left: 0; bottom: 0; width: 20px; border-right: 1px solid var(--border); }
+
+    .marquee {
+      position: fixed; z-index: 38; pointer-events: none; display: none;
+      border: 1.5px solid var(--accent); background: rgba(237, 31, 74, 0.12);
     }
 
-    /* Prototype Flow Connectors SVG Layer */
-    .flows-layer {
-      position: absolute; top: 0; left: 0; overflow: visible;
-      pointer-events: none; z-index: 20;
-    }
+    .world { position: absolute; top: 0; left: 0; transform-origin: 0 0; will-change: transform; }
+
+    .flows-layer, .measure-layer { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; }
+    .flows-layer { z-index: 20; }
     .flows-layer.hidden { display: none; }
-    .flow-path {
-      fill: none; stroke: var(--flow); stroke-width: 2.25;
-      stroke-linecap: round; opacity: 0.78;
-    }
+    .measure-layer { z-index: 30; }
+    .flow-path { fill: none; stroke: var(--flow); stroke-width: 2.25; stroke-linecap: round; opacity: 0.82; }
     .flow-dot { fill: var(--flow); }
     .flow-pill-bg { fill: var(--chrome-solid); stroke: var(--flow); stroke-width: 1.25; }
-    .flow-pill-text {
-      fill: var(--text); font-family: var(--font); font-size: 11px; font-weight: 600;
-      text-anchor: middle; dominant-baseline: central;
-    }
+    .flow-pill-text { fill: var(--text); font-family: var(--font); font-size: 11px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+    .m-line { stroke: var(--measure); stroke-width: 1.5; stroke-dasharray: 4 3; }
+    .m-badge-bg { fill: var(--measure); }
+    .m-badge-txt { fill: #ffffff; font-family: var(--mono); font-size: 10.5px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
 
-    /* Artboard Frame — Name Only on Top */
-    .artboard {
-      position: absolute; display: flex; flex-direction: column;
-      user-select: none; z-index: 10;
-    }
-    .artboard.selected .frame-shell {
-      outline: 2px solid var(--accent); outline-offset: 4px;
-    }
+    /* Artboard Frame — Name-Only Clean Header */
+    .artboard { position: absolute; display: flex; flex-direction: column; user-select: none; z-index: 10; }
+    .artboard.selected .frame-shell { outline: 2px solid var(--accent); outline-offset: 4px; }
     .ab-header {
-      height: 32px; padding: 0 4px 8px; display: flex; align-items: center;
-      justify-content: space-between; gap: 8px; cursor: grab;
+      height: 36px; padding: 0 2px 8px; display: flex; align-items: center;
+      justify-content: space-between; gap: 10px; cursor: grab;
     }
     .ab-header:active { cursor: grabbing; }
     .ab-title {
       font-size: 13px; font-weight: 600; letter-spacing: -0.01em; color: var(--muted);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      transition: color 120ms;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 120ms;
     }
     .artboard:hover .ab-title, .artboard.selected .ab-title { color: var(--text); }
-
-    /* Hover-only micro controls so default canvas stays name-only & spotless */
     .ab-actions {
-      display: flex; align-items: center; gap: 3px;
-      opacity: 0; pointer-events: none; transition: opacity 140ms ease;
+      display: inline-flex; align-items: center; gap: 2px; padding: 2px;
+      background: var(--chrome-solid); border: 1px solid var(--border-strong);
+      border-radius: 9px; box-shadow: 0 6px 16px rgba(0,0,0,0.32);
+      opacity: 0; pointer-events: none; transition: opacity 140ms ease; flex-shrink: 0;
     }
-    .artboard:hover .ab-actions, .artboard.selected .ab-actions {
-      opacity: 1; pointer-events: auto;
-    }
+    .artboard:hover .ab-actions, .artboard.selected .ab-actions { opacity: 1; pointer-events: auto; }
     .ab-btn {
-      height: 22px; min-width: 22px; padding: 0 6px; border-radius: 6px;
-      border: 1px solid var(--border); background: var(--chrome-solid); color: var(--muted);
-      font: inherit; font-size: 11px; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center;
+      height: 24px; min-width: 24px; padding: 0 6px; border-radius: 6px;
+      border: 0; background: transparent; color: var(--muted);
+      font: inherit; font-size: 10.5px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+      transition: background 110ms, color 110ms;
     }
-    .ab-btn:hover { color: var(--text); border-color: var(--border-strong); }
+    .ab-btn:hover { color: var(--text); background: var(--surface); }
+    .ab-btn svg, .btn svg, .tool-btn svg { width: 14px; height: 14px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* Multi-select Auto-Layout Bar (appears when 2+ frames selected) */
+    .align-bar {
+      position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 42;
+      height: 36px; padding: 3px 6px; border-radius: 999px;
+      background: var(--chrome-solid); border: 1px solid var(--border-strong);
+      display: none; align-items: center; gap: 3px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+    }
+    .align-bar.open { display: inline-flex; }
 
     .frame-shell {
       position: relative; border-radius: 18px; overflow: hidden;
-      background: #ffffff; border: 1px solid var(--border-strong);
-      box-shadow: var(--shadow);
+      background: #ffffff; border: 1px solid var(--border-strong); box-shadow: var(--shadow);
     }
-    .frame-shell.mobile-bezel { border-radius: 38px; border-width: 6px; border-color: #1f242d; }
+    .frame-shell.mobile-bezel { border-radius: 36px; border-width: 6px; border-color: #1f222b; }
     .frame-shell iframe { display: block; border: 0; background: #ffffff; }
-    .frame-dom {
-      position: relative; overflow: hidden; contain: layout style paint;
-      text-align: initial;
-    }
+    .frame-dom { position: relative; text-align: initial; }
     .frame-shield { position: absolute; inset: 0; z-index: 5; background: transparent; cursor: grab; }
-    .viewport.interact-mode .frame-shield { display: none; }
+    .viewport.interact-mode .frame-shield,
+    .viewport.inspect-mode .frame-shield { display: none; }
+    .viewport.comment-tool .frame-shield { cursor: crosshair; }
 
-    /* Figma-Style Interactive Prototype Player */
+    /* Full-Page Auto-Height Mode */
+    body.full-page-mode .frame-dom { height: auto !important; overflow: visible !important; }
+    body.full-page-mode .frame-dom .app,
+    body.full-page-mode .frame-dom .scroll-area,
+    body.full-page-mode .frame-dom main {
+      height: auto !important; max-height: none !important; overflow: visible !important;
+    }
+
+    .fold-line {
+      position: absolute; left: 0; right: 0; z-index: 8; pointer-events: none;
+      border-top: 1.5px dashed rgba(237, 31, 74, 0.55); display: none;
+    }
+    .fold-tag {
+      position: absolute; right: 8px; top: -18px;
+      font-family: var(--mono); font-size: 9.5px; font-weight: 600;
+      padding: 1px 6px; border-radius: 4px; background: rgba(237, 31, 74, 0.88); color: #ffffff;
+    }
+    body.full-page-mode.show-folds .fold-line { display: block; }
+
+    /* Prototype Player */
     .present-overlay {
-      position: fixed; inset: 0; z-index: 60; background: rgba(7, 10, 15, 0.90);
-      backdrop-filter: blur(20px); display: none; flex-direction: column;
+      position: fixed; inset: 0; z-index: 60; background: rgba(7, 8, 12, 0.92);
+      backdrop-filter: blur(22px); display: none; flex-direction: column;
       align-items: center; justify-content: center; padding: 20px;
     }
     .present-overlay.open { display: flex; }
     .present-bar {
       position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
       background: var(--chrome-solid); border: 1px solid var(--border);
-      border-radius: 999px; padding: 5px 10px; display: flex; align-items: center; gap: 6px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      border-radius: 999px; padding: 5px 12px; display: flex; align-items: center; gap: 6px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.50);
     }
-    .present-stage {
-      margin-top: 46px; display: flex; align-items: center; justify-content: center;
-      position: relative;
-    }
+    .present-stage { margin-top: 46px; display: flex; align-items: center; justify-content: center; }
     .present-frame-wrap {
       max-width: 94vw; max-height: calc(100vh - 104px);
       border-radius: 22px; overflow: hidden; border: 1px solid var(--border-strong);
-      box-shadow: 0 32px 84px rgba(0, 0, 0, 0.65); background: #fff;
+      box-shadow: 0 32px 84px rgba(0, 0, 0, 0.70); background: #fff;
       transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
     }
-    .present-frame-wrap.mobile-bezel { border-radius: 42px; border: 7px solid #1f242d; }
+    .present-frame-wrap.mobile-bezel { border-radius: 42px; border: 7px solid #1f222b; }
     .present-frame-wrap.transitioning { opacity: 0.55; transform: scale(0.985); }
     .present-frame-wrap iframe { border: 0; display: block; }
-    .present-hint {
-      position: fixed; bottom: 14px; font-size: 11.5px; color: rgba(255,255,255,0.55);
-      pointer-events: none;
-    }
+    .present-hint { position: fixed; bottom: 14px; font-size: 11.5px; color: rgba(255,255,255,0.52); pointer-events: none; }
 
-    /* Toast */
+    /* Shortcuts Modal (?) */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 65; background: rgba(5, 6, 10, 0.68);
+      backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 540px; max-width: 100%; max-height: 82vh; overflow-y: auto;
+      background: var(--chrome-solid); border: 1px solid var(--border-strong);
+      border-radius: 20px; padding: 20px 22px; box-shadow: 0 28px 70px rgba(0,0,0,0.6);
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .modal-head h2 { margin: 0; font-size: 15px; font-weight: 700; }
+    .kb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; }
+    @media (max-width: 540px) { .kb-grid { grid-template-columns: 1fr; } }
+    .kb-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; padding: 5px 0; border-bottom: 1px solid var(--border); }
+    .kb-row span { color: var(--muted); }
+    .kb-row kbd { font-family: var(--mono); font-size: 11px; padding: 2px 6px; border-radius: 5px; background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+
     .toast {
-      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(16px);
+      position: fixed; bottom: 62px; left: 50%; transform: translateX(-50%) translateY(12px);
       z-index: 70; background: var(--chrome-solid); color: var(--text);
       border: 1px solid var(--border-strong); border-radius: 999px;
-      padding: 8px 16px; font-size: 12.5px; font-weight: 550;
-      opacity: 0; pointer-events: none; transition: 200ms;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      padding: 7px 14px; font-size: 12px; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: 180ms;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.40);
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
   <style id="inline-screens-css"></style>
 </head>
-<body>
-  <!-- Minimal Top Toolbar -->
+<body class="full-page-mode">
+  <!-- Minimal Top HTML Artifact Bar -->
   <header class="toolbar">
-    <span class="brand" id="projectTitle">Canvas Studio</span>
-    <div class="sep"></div>
-    <div class="seg" title="Arrange uses real Light DOM (Figma capture ready); Interact runs live iframes">
-      <button class="btn active" id="modeArrange">Arrange</button>
-      <button class="btn" id="modeInteract">Interact</button>
+    <div class="ha-brand" title="HTML Artifact">
+      <svg class="ha-logo" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2" stroke="#ED1F4A"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg><span style="font-weight:700;font-size:13px;letter-spacing:-0.02em;color:var(--ink)">HTML Artifact</span>
+      <span class="brand-divider"></span>
+      <span class="brand-title" id="projectTitle">Designer</span>
     </div>
-    <button class="btn active" id="toggleFlows" title="Show prototype flow arrows (L)">Flows</button>
+
     <div class="sep"></div>
-    <button class="btn" id="arrangeRow" title="Align in horizontal flow">Row</button>
-    <button class="btn" id="arrangeGrid" title="Arrange in neat grid">Grid</button>
-    <button class="btn" id="fitAll" title="Fit all screens (F)">Fit</button>
+    <button class="btn active" id="toggleFullPage" title="Full Page height vs Viewport clip (Shift+F)">
+      <svg viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Full Page
+    </button>
+    <button class="btn active" id="toggleFlows" title="Toggle prototype flow arrows (Shift+E / L)">
+      <svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M9 6h4a4 4 0 0 1 4 4v5"/></svg>Flows
+    </button>
     <div class="sep"></div>
-    <button class="btn icon" id="zoomOut" title="Zoom out">−</button>
-    <span class="zoom-readout" id="zoomLabel">100%</span>
-    <button class="btn icon" id="zoomIn" title="Zoom in">+</button>
+    <button class="btn icon" id="arrangeRow" title="Auto-Layout Row"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="7" height="14" rx="2"/><rect x="14" y="5" width="7" height="14" rx="2"/></svg></button>
+    <button class="btn icon" id="arrangeGrid" title="Auto-Layout Grid"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button>
+    <button class="btn icon" id="fitAll" title="Zoom to Fit (Shift+1 / F)"><svg viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M20 9V5a1 1 0 0 0-1-1h-4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4"/></svg></button>
     <div class="sep"></div>
-    <button class="btn" id="figmaBtn" title="Open 1:1 zero-iframe Figma Capture sheet (figma-board.html)">Figma 1:1</button>
-    <button class="btn" id="reloadAll" title="Reload page files (R)">Reload</button>
-    <button class="btn primary" id="presentBtn" title="Run interactive prototype (P)">▶ Prototype</button>
-    <button class="btn" id="exportManifest" title="Copy updated pages-manifest.js">Save</button>
-    <button class="btn icon" id="resetLayout" title="Reset saved coordinates">↺</button>
-    <button class="btn icon" id="themeBtn" title="Switch canvas theme">◐</button>
+    <button class="btn icon" id="zoomOut" title="Zoom out (-)"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <span class="zoom-readout" id="zoomLabel" title="Click for 100% (Shift+0)">100%</span>
+    <button class="btn icon" id="zoomIn" title="Zoom in (+)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <div class="sep"></div>
+    <button class="btn" id="exportMenuBtn" title="Export PDF, Figma, Shareable HTML, Tokens">
+      <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Export
+    </button>
+    <button class="btn icon" id="reloadAll" title="Reload pages (R)"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg></button>
+    <button class="btn primary" id="presentBtn" title="Play interactive prototype (P)">
+      <svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><polygon points="6 4 20 12 6 20 6 4"/></svg>Prototype
+    </button>
+    <button class="btn icon" id="themeBtn" title="Toggle canvas theme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>
   </header>
+
+  <!-- Multi-Select Auto-Layout Alignment Bar -->
+  <div class="align-bar" id="alignBar">
+    <span id="alignCount" style="font-size:11px;font-weight:600;color:var(--muted);padding:0 6px">2 selected</span>
+    <div class="sep"></div>
+    <button class="btn" id="alignTop" title="Align Top Edges">Align Top</button>
+    <button class="btn" id="alignMid" title="Align Vertical Centers">Align Mid</button>
+    <button class="btn" id="distH" title="Tidy Horizontal Auto-Layout (80px gap)">Tidy 80px</button>
+  </div>
+
+  <!-- Export Suite Popover Menu -->
+  <div class="export-menu" id="exportMenu">
+    <div class="em-label">Instant Browser Exports</div>
+    <button class="em-item" id="exPdfDeck"><span>Client Deck PDF (Cover)</span><span class="em-sub">Print</span></button>
+    <button class="em-item" id="exPdfRaw"><span>Raw Screens PDF (Figma Import)</span><span class="em-sub">Print</span></button>
+    <button class="em-item" id="exShareHtml"><span>Shareable Prototype (.html)</span><span class="em-sub">1 file</span></button>
+    <button class="em-item" id="exFigmaBoard"><span>1:1 Figma Board (Full Height)</span><span class="em-sub">↗</span></button>
+    <div class="em-label">Tokens &amp; Handoff</div>
+    <button class="em-item" id="exTokensJson"><span>Download Design Tokens</span><span class="em-sub">.json</span></button>
+    <button class="em-item" id="exCommentsJson"><span>Download Review Comments</span><span class="em-sub">.json</span></button>
+    <button class="em-item" id="exManifest"><span>Copy pages-manifest.js</span><span class="em-sub">Order</span></button>
+    <div class="em-label">Headless CLI (2x PNG · PDF · SVG · MCP)</div>
+    <button class="em-item" id="exCliCmd"><span>Copy Export-All CLI Command</span><span class="em-sub">node</span></button>
+  </div>
+
+  <!-- Hidden file picker for Pixel Diff Reference Overlay -->
+  <input type="file" id="diffFileInput" accept="image/*" hidden />
+
+  <!-- Bottom Figma Tool Dock (Crisp Stroke SVG Icons) -->
+  <div class="bottom-pill">
+    <button class="tool-btn active" id="toolSelect" title="Move / Select & Marquee (V)">
+      <svg viewBox="0 0 24 24"><path d="M4 4l7.07 17 2.51-7.39L21 11.07z"/></svg>Select <span class="kbd">V</span>
+    </button>
+    <button class="tool-btn" id="toolHand" title="Hand Pan (H or Space+Drag)">
+      <svg viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v4M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8l-1.3-1.3a2 2 0 0 0-2.8 2.8L7 21h9a4 4 0 0 0 4-4v-6a2 2 0 0 0-2-2Z"/></svg>Hand <span class="kbd">H</span>
+    </button>
+    <button class="tool-btn" id="toolInteract" title="Live Interactive Iframes (I)">
+      <svg viewBox="0 0 24 24"><path d="M9 11V6a3 3 0 0 1 6 0v5"/><path d="M5 11h14l-1.5 9h-11Z"/></svg>Interact <span class="kbd">I</span>
+    </button>
+    <button class="tool-btn" id="toolInspect" title="Dev Inspect Mode — CSS/Tailwind/Colors (D)">
+      <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>Inspect <span class="kbd">D</span>
+    </button>
+    <button class="tool-btn" id="toolComment" title="Drop Review Comment Pins (C)">
+      <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Comment <span class="kbd">C</span>
+    </button>
+    <div class="sep"></div>
+    <button class="tool-btn" id="helpBtn" title="Figma Keyboard Shortcuts (?)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    </button>
+  </div>
+
+  <!-- Dev Inspect Hover Highlight + Right Drawer -->
+  <div class="inspect-hover-box" id="inspectHoverBox"><span class="inspect-hover-tag" id="inspectHoverTag"></span></div>
+  <aside class="inspect-panel" id="inspectPanel">
+    <div class="ip-head">
+      <span class="ip-tag" id="ipTag">Click any element</span>
+      <button class="btn icon" id="closeInspect">✕</button>
+    </div>
+    <div id="ipBody" style="font-size:12px;color:var(--muted)">
+      Click any text, card, button, or icon on any screen to inspect exact dimensions, spacing, typography, colors, CSS, and Tailwind classes.
+    </div>
+  </aside>
+
+  <!-- Comment Pin Thread Popover -->
+  <div class="pin-popover" id="pinPopover">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <strong id="pinPopTitle" style="font-size:12.5px">Comment #1</strong>
+      <div style="display:flex;gap:4px">
+        <button class="ab-btn" id="pinResolveBtn">Resolve</button>
+        <button class="ab-btn" id="pinDeleteBtn" style="color:#ef4444">Del</button>
+        <button class="ab-btn" id="pinCloseBtn">✕</button>
+      </div>
+    </div>
+    <div id="pinThread" style="display:flex;flex-direction:column;gap:5px;max-height:160px;overflow-y:auto"></div>
+    <form id="pinForm" style="display:flex;gap:5px">
+      <input class="pin-input" id="pinInput" placeholder="Write feedback & press Enter…" />
+      <button class="btn primary" type="submit" style="height:30px;padding:0 10px">Post</button>
+    </form>
+  </div>
+
+  <!-- Rulers & Marquee -->
+  <div class="ruler-x"></div>
+  <div class="ruler-y"></div>
+  <div class="marquee" id="marquee"></div>
 
   <!-- Full-Bleed Infinite Canvas -->
   <div class="viewport" id="viewport">
     <div class="world" id="world">
       <svg class="flows-layer" id="flowsLayer" width="1" height="1"></svg>
+      <svg class="measure-layer" id="measureLayer" width="1" height="1"></svg>
       <div id="artboardsLayer"></div>
     </div>
   </div>
 
-  <!-- Figma-Style Interactive Prototype Player -->
+  <!-- Prototype Player -->
   <div class="present-overlay" id="presentOverlay">
     <div class="present-bar">
-      <button class="btn" id="pBack" title="Back in navigation history (Backspace)">← Back</button>
-      <button class="btn icon" id="pRestart" title="Restart flow">↺</button>
+      <svg width="14" height="14" style="margin-right:4px;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2" stroke="#ED1F4A"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
       <div class="sep"></div>
-      <button class="btn icon" id="pPrev" title="Previous screen">‹</button>
+      <button class="btn" id="pBack">← Back</button>
+      <button class="btn icon" id="pRestart">↺</button>
+      <div class="sep"></div>
+      <button class="btn icon" id="pPrev">‹</button>
       <span id="pTitle" style="font-size:12.5px;font-weight:600;padding:0 6px"></span>
-      <button class="btn icon" id="pNext" title="Next screen">›</button>
+      <button class="btn icon" id="pNext">›</button>
       <div class="sep"></div>
-      <button class="btn" id="pHotspots" title="Highlight clickable hotspots (H)">Hotspots</button>
+      <button class="btn" id="pHotspots">Hotspots</button>
       <button class="btn" id="pClose">Esc</button>
     </div>
     <div class="present-stage" id="presentStage">
-      <div class="present-frame-wrap" id="presentFrameWrap">
-        <iframe id="pIframe"></iframe>
+      <div class="present-frame-wrap" id="presentFrameWrap"><iframe id="pIframe"></iframe></div>
+    </div>
+    <div class="present-hint">Click interactive buttons · Click outside to flash hotspots · ← / → switch screens · Backspace back</div>
+  </div>
+
+  <!-- Shortcuts Modal -->
+  <div class="modal-backdrop" id="helpModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>HTML Artifact — Figma Keybindings</h2>
+        <button class="btn icon" id="closeHelp">✕</button>
+      </div>
+      <div class="kb-grid">
+        <div class="kb-row"><span>Select / Marquee tool</span><kbd>V</kbd></div>
+        <div class="kb-row"><span>Hand pan tool</span><kbd>H</kbd></div>
+        <div class="kb-row"><span>Temporary pan</span><kbd>Space + Drag</kbd></div>
+        <div class="kb-row"><span>Interact live iframes</span><kbd>I</kbd></div>
+        <div class="kb-row"><span>Dev Inspect (CSS/TW)</span><kbd>D</kbd></div>
+        <div class="kb-row"><span>Review Comment pins</span><kbd>C</kbd></div>
+        <div class="kb-row"><span>Zoom to 100%</span><kbd>Shift + 0</kbd></div>
+        <div class="kb-row"><span>Zoom to Fit all</span><kbd>Shift + 1</kbd></div>
+        <div class="kb-row"><span>Zoom to Selection</span><kbd>Shift + 2</kbd></div>
+        <div class="kb-row"><span>Zoom In / Out</span><kbd>+ / -</kbd></div>
+        <div class="kb-row"><span>Next / Prev frame</span><kbd>N / Shift+N</kbd></div>
+        <div class="kb-row"><span>Nudge 1px / 10px</span><kbd>Arrows / Shift</kbd></div>
+        <div class="kb-row"><span>Redline spacing</span><kbd>Alt + Hover</kbd></div>
+        <div class="kb-row"><span>Full Page vs Viewport</span><kbd>Shift + F</kbd></div>
+        <div class="kb-row"><span>Fold Line &amp; Rulers</span><kbd>Shift + R</kbd></div>
+        <div class="kb-row"><span>Toggle Dot Grid</span><kbd>Shift + G</kbd></div>
+        <div class="kb-row"><span>Toggle Flow Arrows</span><kbd>Shift + E</kbd></div>
+        <div class="kb-row"><span>Hide / Show UI</span><kbd>Ctrl + \</kbd></div>
+        <div class="kb-row"><span>Run Prototype</span><kbd>P</kbd></div>
+        <div class="kb-row"><span>Reload pages</span><kbd>R</kbd></div>
       </div>
     </div>
-    <div class="present-hint">Click interactive buttons inside screen · Click outside to flash hotspots · ← / → switch screens</div>
   </div>
 
   <div class="toast" id="toast"></div>
 
-  <!-- Ordered manifest + scoped Light-DOM snapshots (both work on file:// & http://, zero CORS) -->
   <script src="./pages-manifest.js"></script>
   <script src="./pages-inline.js" onerror="window.CANVAS_INLINE={}"></script>
   <script>
     (() => {
-      const DEFAULT_CONFIG = window.CANVAS_CONFIG || { title: 'Canvas Studio', snap: 20 };
+      const DEFAULT_CONFIG = window.CANVAS_CONFIG || { title: 'HTML Artifact', snap: 20 };
       const SOURCE_PAGES = Array.isArray(window.CANVAS_MANIFEST) ? window.CANVAS_MANIFEST : [];
       const INLINE_MAP = window.CANVAS_INLINE || {};
-      const STORAGE_KEY = 'html-canvas-v2::' + location.pathname;
+      const STORAGE_KEY = 'html-artifact-v4::' + location.pathname;
+      const COMMENTS_KEY = 'html-artifact-comments::' + location.pathname;
 
-      document.getElementById('projectTitle').textContent = DEFAULT_CONFIG.title || 'Canvas Studio';
-      document.title = (DEFAULT_CONFIG.title || 'Canvas Studio') + ' — Prototype';
+      document.getElementById('projectTitle').textContent = DEFAULT_CONFIG.title || 'HTML Artifact';
+      document.title = (DEFAULT_CONFIG.title || 'HTML Artifact') + ' — HTML Artifact';
 
-      // Inject scoped Light-DOM CSS once so Arrange mode renders real DOM (Figma capture ready, zero blank iframes!)
-      const inlineCssEl = document.getElementById('inline-screens-css');
-      inlineCssEl.textContent = Object.values(INLINE_MAP).map(s => s?.css || '').join('\n');
+      document.getElementById('inline-screens-css').textContent =
+        Object.values(INLINE_MAP).map(s => s?.css || '').join('\n');
 
       function normalizeLinks(raw) {
         if (!Array.isArray(raw)) return [];
@@ -295,16 +589,17 @@
         const byId = new Map((saved || []).map(p => [p.id, p]));
         const merged = SOURCE_PAGES.map((p, idx) => {
           const prev = byId.get(p.id);
+          const snap = INLINE_MAP[p.id];
+          const w = prev?.width ?? p.width ?? 390;
+          const h = prev?.height ?? p.height ?? 844;
           return {
-            id: p.id,
-            title: p.title,
-            file: p.file,
-            width: p.width || 390,
-            height: p.height || 844,
-            device: p.device || (p.width <= 460 ? 'mobile' : 'desktop'),
+            id: p.id, title: p.title, file: p.file, width: w, height: h,
+            device: prev?.device ?? p.device ?? (w <= 460 ? 'mobile' : 'desktop'),
+            theme: prev?.theme ?? snap?.theme ?? 'light',
+            dir: prev?.dir ?? snap?.dir ?? 'ltr',
             links: normalizeLinks(p.links),
             order: prev?.order ?? idx,
-            x: prev?.x ?? (p.x ?? idx * ((p.width || 390) + 96)),
+            x: prev?.x ?? (p.x ?? idx * (w + 96)),
             y: prev?.y ?? (p.y ?? 0),
           };
         });
@@ -312,33 +607,67 @@
         return merged;
       }
 
+      function loadComments() {
+        try { return JSON.parse(localStorage.getItem(COMMENTS_KEY) || '[]'); } catch { return []; }
+      }
+
       let pages = loadPages();
-      let selectedId = pages[0]?.id || null;
-      let interactMode = false;
-      let showFlows = true;
-      let scale = 0.72;
-      let panX = 80;
-      let panY = 96;
-      let presentIdx = 0;
-      let navHistory = [];
+      let comments = loadComments();
+      const diffOverlays = new Map(); // pageId -> { src, split, opacity, blend }
+      let selectedIds = new Set(pages[0] ? [pages[0].id] : []);
+      let activeTool = 'select'; // select | hand | interact | inspect | comment
+      let activePinId = null;
+      let diffTargetPageId = null;
+      let spaceHeld = false, altHeld = false, hoveredId = null;
+      let fullPageMode = true, showFlows = true, showFolds = false, showGrid = true;
+      let scale = 0.72, panX = 80, panY = 96;
+      let presentIdx = 0, navHistory = [];
 
       const viewport = document.getElementById('viewport');
       const world = document.getElementById('world');
       const artboardsLayer = document.getElementById('artboardsLayer');
       const flowsLayer = document.getElementById('flowsLayer');
+      const measureLayer = document.getElementById('measureLayer');
+      const marqueeEl = document.getElementById('marquee');
       const zoomLabel = document.getElementById('zoomLabel');
+      const inspectPanel = document.getElementById('inspectPanel');
+      const inspectHoverBox = document.getElementById('inspectHoverBox');
+      const inspectHoverTag = document.getElementById('inspectHoverTag');
+      const pinPopover = document.getElementById('pinPopover');
+      const exportMenu = document.getElementById('exportMenu');
 
       function showToast(msg) {
         const el = document.getElementById('toast');
         el.textContent = msg;
         el.classList.add('show');
         clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2100);
+      }
+
+      function downloadFile(filename, content, mime = 'text/plain;charset=utf-8') {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = filename; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
 
       function persist() {
-        const payload = pages.map((p, i) => ({ id: p.id, order: i, x: p.x, y: p.y }));
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); } catch {}
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(pages.map((p, i) => ({
+            id: p.id, order: i, x: p.x, y: p.y, width: p.width, height: p.height,
+            device: p.device, theme: p.theme, dir: p.dir
+          }))));
+        } catch {}
+      }
+
+      function persistComments() {
+        try { localStorage.setItem(COMMENTS_KEY, JSON.stringify(comments)); } catch {}
+      }
+
+      function getArtboardHeight(p) {
+        const el = artboardsLayer.querySelector(`.artboard[data-id="${p.id}"] .frame-shell`);
+        return el ? Math.max(p.height, el.offsetHeight) : p.height;
       }
 
       function applyTransform() {
@@ -348,13 +677,50 @@
         viewport.style.backgroundSize = `${24 * scale}px ${24 * scale}px`;
       }
 
-      function setMode(isInteract) {
-        if (interactMode === isInteract) return;
-        interactMode = isInteract;
-        viewport.classList.toggle('interact-mode', interactMode);
-        document.getElementById('modeArrange').classList.toggle('active', !interactMode);
-        document.getElementById('modeInteract').classList.toggle('active', interactMode);
-        renderArtboards();
+      function zoomAt(factor, cx = window.innerWidth / 2, cy = window.innerHeight / 2) {
+        const next = Math.min(3, Math.max(0.12, scale * factor));
+        panX = cx - (cx - panX) * (next / scale);
+        panY = cy - (cy - panY) * (next / scale);
+        scale = next;
+        applyTransform();
+      }
+
+      function setZoomExact(targetScale) {
+        const cx = window.innerWidth / 2, cy = window.innerHeight / 2;
+        panX = cx - (cx - panX) * (targetScale / scale);
+        panY = cy - (cy - panY) * (targetScale / scale);
+        scale = targetScale;
+        applyTransform();
+      }
+
+      function setTool(tool) {
+        const prevInteract = activeTool === 'interact';
+        activeTool = tool;
+        viewport.classList.toggle('hand-tool', tool === 'hand' || spaceHeld);
+        viewport.classList.toggle('interact-mode', tool === 'interact');
+        viewport.classList.toggle('inspect-mode', tool === 'inspect');
+        viewport.classList.toggle('comment-tool', tool === 'comment');
+
+        ['Select', 'Hand', 'Interact', 'Inspect', 'Comment'].forEach(name => {
+          const btn = document.getElementById('tool' + name);
+          const isAct = tool === name.toLowerCase();
+          btn.classList.toggle('active', isAct);
+          btn.classList.toggle('inspect-active', isAct && name === 'Inspect');
+        });
+        inspectPanel.classList.toggle('open', tool === 'inspect');
+        if (tool !== 'inspect') inspectHoverBox.style.display = 'none';
+        if (tool !== 'comment') pinPopover.classList.remove('open');
+        if (prevInteract !== (tool === 'interact')) renderArtboards();
+      }
+
+      function toggleFullPage() {
+        fullPageMode = !fullPageMode;
+        document.body.classList.toggle('full-page-mode', fullPageMode);
+        const btn = document.getElementById('toggleFullPage');
+        btn.classList.toggle('active', fullPageMode);
+        btn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>${fullPageMode ? 'Full Page' : 'Viewport'}`;
+        requestAnimationFrame(() => { renderFlows(); renderMeasurements(); });
+        showToast(fullPageMode ? 'Full Page height (unclipped)' : 'Viewport height clip');
       }
 
       function movePageOrder(idx, delta) {
@@ -365,191 +731,455 @@
         arrangeRow(false);
       }
 
+      function cycleBreakpoint(p) {
+        const presets = [
+          { w: 390, h: 844, d: 'mobile', label: 'Mobile 390px' },
+          { w: 768, h: 1024, d: 'tablet', label: 'Tablet 768px' },
+          { w: 1440, h: 900, d: 'desktop', label: 'Desktop 1440px' },
+        ];
+        const curIdx = presets.findIndex(pr => Math.abs(pr.w - p.width) < 40);
+        const next = presets[(curIdx + 1) % presets.length];
+        p.width = next.w; p.height = next.h; p.device = next.d;
+        persist(); renderAll(); showToast(`${p.title} → ${next.label}`);
+      }
+
       function arrangeRow(fit = true) {
         let cursorX = 0;
-        pages.forEach((p, i) => {
-          p.order = i;
-          p.x = cursorX;
-          p.y = 0;
-          cursorX += p.width + 96;
-        });
-        persist();
-        renderAll();
-        if (fit) fitAll();
+        pages.forEach((p, i) => { p.order = i; p.x = cursorX; p.y = 0; cursorX += p.width + 96; });
+        persist(); renderAll(); if (fit) fitAll();
       }
 
       function arrangeGrid(fit = true) {
         const cols = Math.max(2, Math.ceil(Math.sqrt(pages.length)));
         const maxW = Math.max(...pages.map(p => p.width), 390);
-        const maxH = Math.max(...pages.map(p => p.height), 600);
+        const maxH = Math.max(...pages.map(p => getArtboardHeight(p)), 640);
         pages.forEach((p, i) => {
           p.order = i;
           p.x = (i % cols) * (maxW + 96);
-          p.y = Math.floor(i / cols) * (maxH + 108);
+          p.y = Math.floor(i / cols) * (maxH + 112);
         });
-        persist();
-        renderAll();
-        if (fit) fitAll();
+        persist(); renderAll(); if (fit) fitAll();
       }
 
-      function fitAll() {
-        if (!pages.length) return;
-        const padX = 48, padTop = 84, padBottom = 36;
-        const minX = Math.min(...pages.map(p => p.x));
-        const minY = Math.min(...pages.map(p => p.y));
-        const maxX = Math.max(...pages.map(p => p.x + p.width));
-        const maxY = Math.max(...pages.map(p => p.y + p.height + 40));
-        const bw = Math.max(1, maxX - minX);
-        const bh = Math.max(1, maxY - minY);
+      function fitBox(list) {
+        if (!list.length) return;
+        const padX = 56, padTop = 84, padBottom = 68;
+        const minX = Math.min(...list.map(p => p.x));
+        const minY = Math.min(...list.map(p => p.y));
+        const maxX = Math.max(...list.map(p => p.x + p.width));
+        const maxY = Math.max(...list.map(p => p.y + getArtboardHeight(p) + 40));
+        const bw = Math.max(1, maxX - minX), bh = Math.max(1, maxY - minY);
         const availW = Math.max(200, window.innerWidth - padX * 2);
         const availH = Math.max(200, window.innerHeight - padTop - padBottom);
-        scale = Math.min(1, Math.max(0.18, Math.min(availW / bw, availH / bh) * 0.94));
+        scale = Math.min(1, Math.max(0.14, Math.min(availW / bw, availH / bh) * 0.94));
         panX = padX + (availW - bw * scale) / 2 - minX * scale;
         panY = padTop + (availH - bh * scale) / 2 - minY * scale;
         applyTransform();
       }
 
+      function fitAll() { fitBox(pages); }
+      function fitSelection() {
+        const sel = pages.filter(p => selectedIds.has(p.id));
+        fitBox(sel.length ? sel : pages);
+      }
       function focusPage(p) {
         if (!p) return;
-        selectedId = p.id;
-        const availW = window.innerWidth - 96;
-        const availH = window.innerHeight - 120;
-        scale = Math.min(1, Math.max(0.35, Math.min(availW / (p.width + 64), availH / (p.height + 80))));
-        panX = 48 + (availW - p.width * scale) / 2 - p.x * scale;
-        panY = 78 + (availH - p.height * scale) / 2 - p.y * scale;
-        applyTransform();
+        selectedIds = new Set([p.id]);
         updateSelectionUI();
+        fitBox([p]);
       }
 
       function updateSelectionUI() {
         document.querySelectorAll('.artboard').forEach(el => {
-          el.classList.toggle('selected', el.dataset.id === selectedId);
+          el.classList.toggle('selected', selectedIds.has(el.dataset.id));
         });
+        const alignBar = document.getElementById('alignBar');
+        if (alignBar) {
+          alignBar.classList.toggle('open', selectedIds.size >= 2);
+          document.getElementById('alignCount').textContent = `${selectedIds.size} selected`;
+        }
       }
 
-      /* Draw Live Figma-Style Prototype Flow Arrows */
+      /* Alt + Hover Redline Measurements */
+      function renderMeasurements() {
+        if (!altHeld || !hoveredId || selectedIds.size !== 1) { measureLayer.innerHTML = ''; return; }
+        const [selId] = [...selectedIds];
+        if (selId === hoveredId) { measureLayer.innerHTML = ''; return; }
+        const a = pages.find(p => p.id === selId), b = pages.find(p => p.id === hoveredId);
+        if (!a || !b) { measureLayer.innerHTML = ''; return; }
+
+        const ah = getArtboardHeight(a), bh = getArtboardHeight(b);
+        let svg = '';
+        const rightGap = b.x - (a.x + a.width), leftGap = a.x - (b.x + b.width);
+        if (rightGap > 0 || leftGap > 0) {
+          const x1 = rightGap > 0 ? a.x + a.width : b.x + b.width;
+          const x2 = rightGap > 0 ? b.x : a.x;
+          const y = Math.min(a.y + ah / 2, b.y + bh / 2) + 32, mx = (x1 + x2) / 2;
+          svg += `<line class="m-line" x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" />`;
+          svg += `<rect class="m-badge-bg" x="${mx - 22}" y="${y - 10}" width="44" height="20" rx="5" />`;
+          svg += `<text class="m-badge-txt" x="${mx}" y="${y}">${Math.round(Math.abs(x2 - x1))}px</text>`;
+        }
+        const downGap = b.y - (a.y + ah), upGap = a.y - (b.y + bh);
+        if (downGap > 0 || upGap > 0) {
+          const y1 = downGap > 0 ? a.y + ah + 32 : b.y + bh + 32;
+          const y2 = downGap > 0 ? b.y + 32 : a.y + 32;
+          const x = a.x + a.width / 2, my = (y1 + y2) / 2;
+          svg += `<line class="m-line" x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" />`;
+          svg += `<rect class="m-badge-bg" x="${x - 22}" y="${my - 10}" width="44" height="20" rx="5" />`;
+          svg += `<text class="m-badge-txt" x="${x}" y="${my}">${Math.round(Math.abs(y2 - y1))}px</text>`;
+        }
+        measureLayer.innerHTML = svg;
+      }
+
+      /* Prototype Flow Arrows */
       function renderFlows() {
         flowsLayer.classList.toggle('hidden', !showFlows);
         if (!showFlows) return;
-
         const byId = new Map(pages.map(p => [p.id, p]));
-        let svg = `
-          <defs>
-            <marker id="flow-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-              <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="var(--flow)" />
-            </marker>
-          </defs>
-        `;
-
+        let svg = `<defs><marker id="flow-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="var(--flow)" /></marker></defs>`;
         pages.forEach(src => {
-          const links = src.links || [];
-          links.forEach((lnk, idx) => {
+          (src.links || []).forEach((lnk, idx) => {
             const dst = byId.get(lnk.to);
             if (!dst || dst.id === src.id) return;
-
-            const srcCx = src.x + src.width / 2;
-            const dstCx = dst.x + dst.width / 2;
-            const goingRight = dstCx >= srcCx;
-
-            const offsetY = (idx - (links.length - 1) / 2) * 34;
+            const goingRight = (dst.x + dst.width / 2) >= (src.x + src.width / 2);
+            const offsetY = (idx - (src.links.length - 1) / 2) * 34;
             const x1 = goingRight ? src.x + src.width + 8 : src.x - 8;
-            const y1 = src.y + 32 + src.height * 0.45 + offsetY;
+            const y1 = src.y + 32 + Math.min(src.height, 844) * 0.45 + offsetY;
             const x2 = goingRight ? dst.x - 10 : dst.x + dst.width + 10;
-            const y2 = dst.y + 32 + dst.height * 0.45;
-
+            const y2 = dst.y + 32 + Math.min(dst.height, 844) * 0.45;
             const bend = Math.max(60, Math.abs(x2 - x1) * 0.42);
-            const c1x = goingRight ? x1 + bend : x1 - bend;
-            const c2x = goingRight ? x2 - bend : x2 + bend;
-
+            const c1x = goingRight ? x1 + bend : x1 - bend, c2x = goingRight ? x2 - bend : x2 + bend;
             svg += `<circle class="flow-dot" cx="${x1}" cy="${y1}" r="4" />`;
             svg += `<path class="flow-path" d="M ${x1} ${y1} C ${c1x} ${y1}, ${c2x} ${y2}, ${x2} ${y2}" marker-end="url(#flow-arrow)" />`;
-
             if (lnk.label) {
-              const mx = (x1 + x2) / 2;
-              const my = (y1 + y2) / 2;
-              const w = Math.max(44, lnk.label.length * 6.8 + 16);
+              const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, w = Math.max(44, lnk.label.length * 6.8 + 16);
               svg += `<rect class="flow-pill-bg" x="${mx - w / 2}" y="${my - 11}" width="${w}" height="22" rx="11" />`;
               svg += `<text class="flow-pill-text" x="${mx}" y="${my}">${lnk.label}</text>`;
             }
           });
         });
-
         flowsLayer.innerHTML = svg;
       }
 
+      /* Dev Inspect Helpers */
+      function rgbToHex(rgb) {
+        const m = String(rgb).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+        if (!m) return rgb;
+        const hex = '#' + [m[1], m[2], m[3]].map(n => Number(n).toString(16).padStart(2, '0')).join('');
+        return m[4] !== undefined && Number(m[4]) < 1 ? `${hex} (${Math.round(Number(m[4]) * 100)}%)` : hex;
+      }
+
+      function inspectElement(el) {
+        const cs = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        const w = Math.round(r.width / scale), h = Math.round(r.height / scale);
+        const cls = (el.className && typeof el.className === 'string') ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : '';
+        document.getElementById('ipTag').textContent = `${el.tagName.toLowerCase()}${cls}`;
+
+        const bgHex = rgbToHex(cs.backgroundColor);
+        const fgHex = rgbToHex(cs.color);
+        const bdHex = rgbToHex(cs.borderTopColor);
+        const fontFam = cs.fontFamily.split(',')[0].replace(/['"]/g, '');
+
+        const cssSnippet = [
+          `width: ${w}px; height: ${h}px;`,
+          cs.padding !== '0px' ? `padding: ${cs.padding};` : '',
+          cs.borderRadius !== '0px' ? `border-radius: ${cs.borderRadius};` : '',
+          `font: ${cs.fontWeight} ${cs.fontSize}/${cs.lineHeight} "${fontFam}";`,
+          `color: ${fgHex};`,
+          cs.backgroundColor !== 'rgba(0, 0, 0, 0)' ? `background: ${bgHex};` : '',
+        ].filter(Boolean).join('\n');
+
+        const twClasses = [
+          `text-[${cs.fontSize}]`, `font-[${cs.fontWeight}]`,
+          cs.borderRadius !== '0px' ? `rounded-[${cs.borderRadius}]` : '',
+          cs.padding !== '0px' ? `p-[${cs.padding.split(' ')[0]}]` : '',
+          `text-[${fgHex.split(' ')[0]}]`,
+          cs.backgroundColor !== 'rgba(0, 0, 0, 0)' ? `bg-[${bgHex.split(' ')[0]}]` : '',
+        ].filter(Boolean).join(' ');
+
+        document.getElementById('ipBody').innerHTML = `
+          <div class="ip-sec" style="border-top:0;padding-top:0">
+            <div class="ip-sec-title">Box Model</div>
+            <div class="ip-grid">
+              <div class="ip-kv"><div class="ip-k">Size</div><div class="ip-v">${w} × ${h}px</div></div>
+              <div class="ip-kv"><div class="ip-k">Radius</div><div class="ip-v">${cs.borderRadius}</div></div>
+              <div class="ip-kv"><div class="ip-k">Padding</div><div class="ip-v">${cs.padding}</div></div>
+              <div class="ip-kv"><div class="ip-k">Gap</div><div class="ip-v">${cs.gap === 'normal' ? '0px' : cs.gap}</div></div>
+            </div>
+          </div>
+          <div class="ip-sec">
+            <div class="ip-sec-title">Typography</div>
+            <div class="ip-kv"><div class="ip-k">Font</div><div class="ip-v">${fontFam} · ${cs.fontWeight} · ${cs.fontSize}</div></div>
+          </div>
+          <div class="ip-sec">
+            <div class="ip-sec-title">Colors (click to copy)</div>
+            <div class="ip-swatch-row" data-copy="${fgHex.split(' ')[0]}"><span>Text ${fgHex}</span><span class="ip-swatch" style="background:${cs.color}"></span></div>
+            <div class="ip-swatch-row" data-copy="${bgHex.split(' ')[0]}"><span>Fill ${bgHex}</span><span class="ip-swatch" style="background:${cs.backgroundColor}"></span></div>
+            ${parseFloat(cs.borderTopWidth) > 0 ? `<div class="ip-swatch-row" data-copy="${bdHex.split(' ')[0]}"><span>Border ${bdHex}</span><span class="ip-swatch" style="background:${cs.borderTopColor}"></span></div>` : ''}
+          </div>
+          <div class="ip-sec">
+            <div class="ip-sec-title">Code Handoff</div>
+            <pre class="ip-code">${cssSnippet}</pre>
+            <div style="display:flex;gap:6px">
+              <button class="btn primary" id="copyCssBtn" style="flex:1;justify-content:center">Copy CSS</button>
+              <button class="btn" id="copyTwBtn" style="flex:1;justify-content:center;border-color:var(--border-strong)">Copy Tailwind</button>
+            </div>
+          </div>
+        `;
+        document.getElementById('copyCssBtn').onclick = () => { navigator.clipboard?.writeText(cssSnippet); showToast('Copied CSS'); };
+        document.getElementById('copyTwBtn').onclick = () => { navigator.clipboard?.writeText(twClasses); showToast('Copied Tailwind classes'); };
+        document.querySelectorAll('.ip-swatch-row').forEach(row => {
+          row.onclick = () => { navigator.clipboard?.writeText(row.dataset.copy); showToast('Copied ' + row.dataset.copy); };
+        });
+      }
+
+      /* Comment Pin Thread UI */
+      function openPinPopover(pin, clientX, clientY) {
+        activePinId = pin.id;
+        const num = comments.findIndex(c => c.id === pin.id) + 1;
+        document.getElementById('pinPopTitle').textContent = `Comment #${num}${pin.resolved ? ' (Resolved)' : ''}`;
+        document.getElementById('pinResolveBtn').textContent = pin.resolved ? 'Reopen' : 'Resolve';
+        const threadEl = document.getElementById('pinThread');
+        threadEl.innerHTML = pin.messages.length
+          ? pin.messages.map(m => `<div class="pin-msg">${m}</div>`).join('')
+          : `<div style="font-size:11.5px;color:var(--muted)">Add your first review note below.</div>`;
+        pinPopover.style.left = Math.min(window.innerWidth - 300, Math.max(14, clientX + 16)) + 'px';
+        pinPopover.style.top = Math.min(window.innerHeight - 240, Math.max(66, clientY - 20)) + 'px';
+        pinPopover.classList.add('open');
+        document.getElementById('pinInput').focus();
+      }
+
+      document.getElementById('pinForm').onsubmit = (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('pinInput');
+        const txt = inp.value.trim();
+        if (!txt || !activePinId) return;
+        const pin = comments.find(c => c.id === activePinId);
+        if (!pin) return;
+        pin.messages.push(txt);
+        inp.value = '';
+        persistComments();
+        openPinPopover(pin, parseFloat(pinPopover.style.left) - 16, parseFloat(pinPopover.style.top) + 20);
+      };
+      document.getElementById('pinResolveBtn').onclick = () => {
+        const pin = comments.find(c => c.id === activePinId);
+        if (!pin) return;
+        pin.resolved = !pin.resolved;
+        persistComments(); renderArtboards();
+        pinPopover.classList.remove('open');
+      };
+      document.getElementById('pinDeleteBtn').onclick = () => {
+        comments = comments.filter(c => c.id !== activePinId);
+        persistComments(); renderArtboards();
+        pinPopover.classList.remove('open');
+      };
+      document.getElementById('pinCloseBtn').onclick = () => pinPopover.classList.remove('open');
+
+      /* Render Artboards + Variant Controls + Pins + Diff Overlay */
       function renderArtboards() {
         artboardsLayer.innerHTML = '';
         pages.forEach((p, idx) => {
           const ab = document.createElement('section');
-          ab.className = 'artboard' + (p.id === selectedId ? ' selected' : '');
+          ab.className = 'artboard' + (selectedIds.has(p.id) ? ' selected' : '');
           ab.dataset.id = p.id;
           ab.style.left = p.x + 'px';
           ab.style.top = p.y + 'px';
           ab.style.width = p.width + 'px';
 
           const snap = INLINE_MAP[p.id];
-          const useLightDom = !interactMode && snap && snap.html;
+          const useLightDom = activeTool !== 'interact' && snap && snap.html;
 
           const bodyMarkup = useLightDom
-            ? `<div class="frame-dom" id="${snap.scopeId}" data-theme="${snap.theme || 'light'}" ${
-                snap.dir ? `dir="${snap.dir}"` : ''
-              } style="width:${p.width}px;height:${p.height}px">${snap.html}</div>`
+            ? `<div class="frame-dom" id="${snap.scopeId}" data-theme="${p.theme}" dir="${p.dir}" style="width:${p.width}px;min-height:${p.height}px;height:${fullPageMode ? 'auto' : p.height + 'px'}">${snap.html}</div>`
             : `<iframe src="${p.file}" width="${p.width}" height="${p.height}" title="${p.title}"></iframe>`;
+
+          const diff = diffOverlays.get(p.id);
+          const diffMarkup = diff
+            ? `<div class="diff-bar">
+                <span>Split</span><input type="range" data-diff-split min="0" max="100" value="${diff.split}" />
+                <span>Op</span><input type="range" data-diff-op min="10" max="100" value="${diff.opacity}" />
+                <button class="ab-btn" data-diff-blend>${diff.blend ? 'Diff' : 'Normal'}</button>
+                <button class="ab-btn" data-diff-clear>✕</button>
+              </div>
+              <div class="diff-overlay" style="clip-path:inset(0 ${100 - diff.split}% 0 0);opacity:${diff.opacity / 100};mix-blend-mode:${diff.blend ? 'difference' : 'normal'}">
+                <img src="${diff.src}" alt="Reference" />
+              </div>`
+            : '';
+
+          const pagePins = comments
+            .map((c, globalIdx) => ({ c, globalIdx }))
+            .filter(({ c }) => c.pageId === p.id)
+            .map(({ c, globalIdx }) => `<button class="pin ${c.resolved ? 'resolved' : ''}" data-pin="${c.id}" style="left:${c.rx}%;top:${c.ry}%"><span>${globalIdx + 1}</span></button>`)
+            .join('');
+
+          const icSun = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>';
+          const icMoon = '<svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+          const icLeft = '<svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>';
+          const icRight = '<svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>';
+          const icOpen = '<svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>';
+          const icPlay = '<svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+          const icDiff = '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/></svg>';
 
           ab.innerHTML = `
             <div class="ab-header">
               <span class="ab-title">${p.title}</span>
               <div class="ab-actions">
-                <button class="ab-btn" data-left title="Move left">←</button>
-                <button class="ab-btn" data-right title="Move right">→</button>
-                <button class="ab-btn" data-reload title="Reload file">↻</button>
-                <button class="ab-btn" data-open title="Open standalone HTML">↗</button>
-                <button class="ab-btn" data-present title="Prototype from here">▶</button>
+                <button class="ab-btn" data-theme-flip title="Flip Light / Dark">${p.theme === 'dark' ? icSun : icMoon}</button>
+                <button class="ab-btn" data-dir-flip title="Flip LTR / RTL">${p.dir === 'rtl' ? 'RTL' : 'LTR'}</button>
+                <button class="ab-btn" data-bp title="Cycle 390 / 768 / 1440">${p.width}</button>
+                <button class="ab-btn" data-diff title="Pixel Diff Overlay">${icDiff}</button>
+                <button class="ab-btn" data-left title="Move left">${icLeft}</button>
+                <button class="ab-btn" data-right title="Move right">${icRight}</button>
+                <button class="ab-btn" data-open title="Open standalone HTML">${icOpen}</button>
+                <button class="ab-btn" data-present title="Prototype from here">${icPlay}</button>
               </div>
             </div>
             <div class="frame-shell ${p.device === 'mobile' ? 'mobile-bezel' : ''}">
               ${bodyMarkup}
+              ${diffMarkup}
+              ${pagePins}
+              <div class="fold-line" style="top:${p.height}px"><span class="fold-tag">Fold ${p.height}px</span></div>
               <div class="frame-shield"></div>
             </div>
           `;
 
+          const iframe = ab.querySelector('iframe');
+          if (iframe && fullPageMode) {
+            iframe.addEventListener('load', () => {
+              try {
+                const doc = iframe.contentDocument;
+                if (doc) iframe.height = Math.max(p.height, doc.documentElement.scrollHeight, doc.body?.scrollHeight || 0);
+              } catch {}
+            });
+          }
+
+          // Wire variant & header buttons
+          ab.querySelector('[data-theme-flip]').onclick = (e) => {
+            e.stopPropagation();
+            p.theme = p.theme === 'dark' ? 'light' : 'dark';
+            persist(); renderArtboards();
+            showToast(`${p.title} → ${p.theme} mode`);
+          };
+          ab.querySelector('[data-dir-flip]').onclick = (e) => {
+            e.stopPropagation();
+            p.dir = p.dir === 'rtl' ? 'ltr' : 'rtl';
+            persist(); renderArtboards();
+            showToast(`${p.title} → ${p.dir.toUpperCase()}`);
+          };
+          ab.querySelector('[data-bp]').onclick = (e) => { e.stopPropagation(); cycleBreakpoint(p); };
+          ab.querySelector('[data-diff]').onclick = (e) => {
+            e.stopPropagation();
+            diffTargetPageId = p.id;
+            document.getElementById('diffFileInput').click();
+          };
           ab.querySelector('[data-left]').onclick = (e) => { e.stopPropagation(); movePageOrder(idx, -1); };
           ab.querySelector('[data-right]').onclick = (e) => { e.stopPropagation(); movePageOrder(idx, 1); };
-          ab.querySelector('[data-reload]').onclick = (e) => {
-            e.stopPropagation();
-            const iframe = ab.querySelector('iframe');
-            if (iframe) {
-              iframe.src = p.file + (p.file.includes('?') ? '&' : '?') + '_r=' + Date.now();
-              showToast('Reloaded ' + p.title);
-            } else {
-              location.reload();
-            }
-          };
           ab.querySelector('[data-open]').onclick = (e) => { e.stopPropagation(); window.open(p.file, '_blank'); };
           ab.querySelector('[data-present]').onclick = (e) => { e.stopPropagation(); openPresent(idx, true); };
 
-          const startDrag = (e) => {
-            if (e.button !== 0 || e.target.closest('button')) return;
+          // Wire Pixel Diff sliders if active
+          if (diff) {
+            const ov = ab.querySelector('.diff-overlay');
+            ab.querySelector('[data-diff-split]').oninput = (e) => {
+              diff.split = Number(e.target.value);
+              ov.style.clipPath = `inset(0 ${100 - diff.split}% 0 0)`;
+            };
+            ab.querySelector('[data-diff-op]').oninput = (e) => {
+              diff.opacity = Number(e.target.value);
+              ov.style.opacity = diff.opacity / 100;
+            };
+            ab.querySelector('[data-diff-blend]').onclick = (e) => {
+              e.stopPropagation();
+              diff.blend = !diff.blend;
+              renderArtboards();
+            };
+            ab.querySelector('[data-diff-clear]').onclick = (e) => {
+              e.stopPropagation();
+              diffOverlays.delete(p.id);
+              renderArtboards();
+            };
+          }
+
+          // Wire Comment Pins
+          ab.querySelectorAll('.pin').forEach(pinBtn => {
+            pinBtn.onclick = (e) => {
+              e.stopPropagation();
+              const pin = comments.find(c => c.id === pinBtn.dataset.pin);
+              if (pin) openPinPopover(pin, e.clientX, e.clientY);
+            };
+          });
+
+          // Comment creation on shield click
+          ab.querySelector('.frame-shield').addEventListener('click', (e) => {
+            if (activeTool !== 'comment') return;
             e.stopPropagation();
-            selectedId = p.id;
+            const rect = e.currentTarget.getBoundingClientRect();
+            const rx = Math.round(((e.clientX - rect.left) / rect.width) * 1000) / 10;
+            const ry = Math.round(((e.clientY - rect.top) / rect.height) * 1000) / 10;
+            const pin = { id: 'c_' + Date.now(), pageId: p.id, rx, ry, resolved: false, messages: [] };
+            comments.push(pin);
+            persistComments();
+            renderArtboards();
+            openPinPopover(pin, e.clientX, e.clientY);
+          });
+
+          // Dev Inspect hover & click inside Light DOM
+          const domRoot = ab.querySelector('.frame-dom');
+          if (domRoot) {
+            domRoot.addEventListener('pointermove', (e) => {
+              if (activeTool !== 'inspect') return;
+              const target = e.target;
+              if (!target || target === domRoot) { inspectHoverBox.style.display = 'none'; return; }
+              const r = target.getBoundingClientRect();
+              inspectHoverBox.style.display = 'block';
+              inspectHoverBox.style.left = r.left + 'px';
+              inspectHoverBox.style.top = r.top + 'px';
+              inspectHoverBox.style.width = r.width + 'px';
+              inspectHoverBox.style.height = r.height + 'px';
+              inspectHoverTag.textContent = `${target.tagName.toLowerCase()} · ${Math.round(r.width / scale)}×${Math.round(r.height / scale)}`;
+            });
+            domRoot.addEventListener('click', (e) => {
+              if (activeTool !== 'inspect') return;
+              e.preventDefault(); e.stopPropagation();
+              inspectElement(e.target);
+            });
+          }
+
+          ab.addEventListener('pointerenter', () => { hoveredId = p.id; renderMeasurements(); });
+          ab.addEventListener('pointerleave', () => {
+            if (hoveredId === p.id) hoveredId = null;
+            renderMeasurements();
+            if (activeTool === 'inspect') inspectHoverBox.style.display = 'none';
+          });
+
+          const startDrag = (e) => {
+            if (activeTool === 'hand' || activeTool === 'comment' || spaceHeld) return;
+            if (e.button !== 0 || e.target.closest('button') || e.target.closest('.diff-bar')) return;
+            e.stopPropagation();
+            if (e.shiftKey) {
+              if (selectedIds.has(p.id) && selectedIds.size > 1) selectedIds.delete(p.id);
+              else selectedIds.add(p.id);
+            } else if (!selectedIds.has(p.id)) {
+              selectedIds = new Set([p.id]);
+            }
             updateSelectionUI();
+            const dragTargets = pages.filter(pg => selectedIds.has(pg.id));
+            const origins = new Map(dragTargets.map(pg => [pg.id, { x: pg.x, y: pg.y }]));
             const startX = e.clientX, startY = e.clientY;
-            const origX = p.x, origY = p.y;
-            const snapGrid = DEFAULT_CONFIG.snap || 20;
+            const snapGrid = e.altKey ? 1 : (DEFAULT_CONFIG.snap || 20);
             const onMove = (ev) => {
-              const dx = (ev.clientX - startX) / scale;
-              const dy = (ev.clientY - startY) / scale;
-              p.x = Math.round((origX + dx) / snapGrid) * snapGrid;
-              p.y = Math.round((origY + dy) / snapGrid) * snapGrid;
-              ab.style.left = p.x + 'px';
-              ab.style.top = p.y + 'px';
+              const dx = (ev.clientX - startX) / scale, dy = (ev.clientY - startY) / scale;
+              dragTargets.forEach(pg => {
+                const orig = origins.get(pg.id);
+                pg.x = Math.round((orig.x + dx) / snapGrid) * snapGrid;
+                pg.y = Math.round((orig.y + dy) / snapGrid) * snapGrid;
+                const el = artboardsLayer.querySelector(`.artboard[data-id="${pg.id}"]`);
+                if (el) { el.style.left = pg.x + 'px'; el.style.top = pg.y + 'px'; }
+              });
               renderFlows();
             };
-            const onUp = () => {
-              window.removeEventListener('pointermove', onMove);
-              window.removeEventListener('pointerup', onUp);
-              persist();
-            };
+            const onUp = () => { window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); persist(); };
             window.addEventListener('pointermove', onMove);
             window.addEventListener('pointerup', onUp);
           };
@@ -560,48 +1190,125 @@
         });
       }
 
+      document.getElementById('diffFileInput').onchange = (e) => {
+        const file = e.target.files?.[0];
+        if (!file || !diffTargetPageId) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          diffOverlays.set(diffTargetPageId, { src: reader.result, split: 50, opacity: 85, blend: false });
+          renderArtboards();
+          showToast('Reference overlay loaded — drag Split slider');
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      };
+
       function renderAll() {
         renderArtboards();
-        renderFlows();
+        requestAnimationFrame(() => { renderFlows(); renderMeasurements(); });
       }
 
-      /* Pan & Zoom */
+      /* Instant Browser Exports */
+      function openPrintablePdf(withCover) {
+        const win = window.open('', '_blank');
+        if (!win) { showToast('Allow popups for instant PDF print'); return; }
+        const allCss = Object.values(INLINE_MAP).map(s => s?.css || '').join('\n');
+        const sections = pages.map((p, i) => {
+          const snap = INLINE_MAP[p.id];
+          if (!snap) return '';
+          return `<section class="pp">
+            ${withCover ? `<div class="pp-h"><span>${String(i + 1).padStart(2, '0')} · ${p.title}</span><span>${p.width}px</span></div>` : ''}
+            <div id="${snap.scopeId}" data-theme="${p.theme}" dir="${p.dir}" style="width:${p.width}px;min-height:${p.height}px;margin:0 auto;position:relative;overflow:hidden">${snap.html}</div>
+          </section>`;
+        }).join('');
+        const cover = withCover ? `<section class="pp cover"><h1>${DEFAULT_CONFIG.title}</h1><p>${pages.length} screens · HTML Artifact Export</p></section>` : '';
+        win.document.write(`<!doctype html><html><head><meta charset="UTF-8"/><title>${DEFAULT_CONFIG.title} — PDF</title><style>
+          @page{margin:${withCover ? '12mm' : '0'}} *{box-sizing:border-box} body{margin:0;font-family:"Plus Jakarta Sans",sans-serif;background:${withCover ? '#09090c' : '#fff'};color:${withCover ? '#f4f4f6' : '#111'}}
+          .pp{page-break-after:always;padding:${withCover ? '20px' : '0'}} .cover{min-height:88vh;display:flex;flex-direction:column;justify-content:center}
+          .cover h1{font-size:48px;margin:0 0 8px} .pp-h{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.14)}
+          .app,.scroll-area,main{height:auto!important;max-height:none!important;overflow:visible!important}
+          ${allCss}
+        </style></head><body>${cover}${sections}<script>window.onload=()=>setTimeout(()=>window.print(),350)<\/script></body></html>`);
+        win.document.close();
+      }
+
+      function downloadShareHtml() {
+        const allCss = Object.values(INLINE_MAP).map(s => s?.css || '').join('\n');
+        const markup = pages.map((p, idx) => {
+          const snap = INLINE_MAP[p.id];
+          if (!snap) return '';
+          return `<div class="sp-screen ${idx === 0 ? 'active' : ''}" data-id="${p.id}" data-title="${p.title}"><div class="sp-frame" style="width:${p.width}px;min-height:${p.height}px"><div id="${snap.scopeId}" data-theme="${p.theme}" dir="${p.dir}" style="width:100%;min-height:${p.height}px">${snap.html}</div></div></div>`;
+        }).join('');
+        const html = `<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>${DEFAULT_CONFIG.title} — Share Prototype</title><style>*{box-sizing:border-box}body{margin:0;background:#09090c;color:#f4f4f6;font-family:"Plus Jakarta Sans",sans-serif}.bar{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:40;background:#121319;border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:6px 12px;display:flex;gap:8px;align-items:center}.bar button{background:#1b1d25;color:#fff;border:0;border-radius:999px;padding:5px 10px;cursor:pointer;font-weight:600}.stage{padding:76px 20px 40px;display:flex;justify-content:center}.sp-screen{display:none}.sp-screen.active{display:block}.sp-frame{border-radius:28px;overflow:hidden;border:4px solid #1f222b;background:#fff;box-shadow:0 30px 70px rgba(0,0,0,.6)}.sp-frame .app,.sp-frame .scroll-area{height:auto!important;overflow:visible!important}${allCss}</style></head><body><div class="bar"><button id="b">← Back</button><button id="p">‹</button><span id="t" style="font-size:12.5px;font-weight:600"></span><button id="n">›</button></div><div class="stage">${markup}</div><script>const s=[...document.querySelectorAll('.sp-screen')];let i=0,h=[];const go=(k,push)=>{k=Math.max(0,Math.min(s.length-1,k));if(push&&k!==i)h.push(i);i=k;s.forEach((e,j)=>e.classList.toggle('active',j===i));document.getElementById('t').textContent=(i+1)+'/'+s.length+' · '+s[i].dataset.title};document.getElementById('p').onclick=()=>go(i-1);document.getElementById('n').onclick=()=>go(i+1);document.getElementById('b').onclick=()=>h.length&&go(h.pop());document.addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(g){e.preventDefault();const f=s.findIndex(x=>x.dataset.id===g.dataset.goto);if(f>-1)go(f,true)}});go(0);<\/script></body></html>`;
+        downloadFile('share-prototype.html', html, 'text/html;charset=utf-8');
+        showToast('Downloaded share-prototype.html');
+      }
+
+      function downloadTokensJson() {
+        const firstSnap = Object.values(INLINE_MAP)[0];
+        const vars = {};
+        if (firstSnap?.css) {
+          const re = /--([a-zA-Z0-9_-]+)\s*:\s*([^;]+);/g;
+          let m;
+          while ((m = re.exec(firstSnap.css)) !== null) if (!vars[m[1]]) vars[m[1]] = m[2].trim();
+        }
+        downloadFile('tokens.json', JSON.stringify(vars, null, 2), 'application/json');
+        showToast('Downloaded tokens.json');
+      }
+
+      /* Pan & Marquee */
       viewport.addEventListener('pointerdown', (e) => {
-        if (e.target.closest('.artboard') && interactMode) return;
-        if (e.button !== 0 && e.button !== 1) return;
-        viewport.classList.add('panning');
-        const sx = e.clientX - panX, sy = e.clientY - panY;
-        const onMove = (ev) => {
-          panX = ev.clientX - sx;
-          panY = ev.clientY - sy;
-          applyTransform();
-        };
-        const onUp = () => {
-          viewport.classList.remove('panning');
-          window.removeEventListener('pointermove', onMove);
-          window.removeEventListener('pointerup', onUp);
-        };
-        window.addEventListener('pointermove', onMove);
-        window.addEventListener('pointerup', onUp);
+        exportMenu.classList.remove('open');
+        const wantsPan = activeTool === 'hand' || spaceHeld || e.button === 1;
+        if (e.target.closest('.artboard') && !wantsPan) return;
+        if (wantsPan) {
+          viewport.classList.add('panning');
+          const sx = e.clientX - panX, sy = e.clientY - panY;
+          const onMove = (ev) => { panX = ev.clientX - sx; panY = ev.clientY - sy; applyTransform(); };
+          const onUp = () => { viewport.classList.remove('panning'); window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); };
+          window.addEventListener('pointermove', onMove);
+          window.addEventListener('pointerup', onUp);
+          return;
+        }
+        if (e.button === 0 && activeTool === 'select') {
+          const sx = e.clientX, sy = e.clientY;
+          let moved = false;
+          const onMove = (ev) => {
+            if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 5) return;
+            moved = true;
+            const left = Math.min(sx, ev.clientX), top = Math.min(sy, ev.clientY);
+            const width = Math.abs(ev.clientX - sx), height = Math.abs(ev.clientY - sy);
+            marqueeEl.style.display = 'block';
+            marqueeEl.style.left = left + 'px'; marqueeEl.style.top = top + 'px';
+            marqueeEl.style.width = width + 'px'; marqueeEl.style.height = height + 'px';
+            const wx1 = (left - panX) / scale, wy1 = (top - panY) / scale;
+            const wx2 = (left + width - panX) / scale, wy2 = (top + height - panY) / scale;
+            const next = new Set();
+            pages.forEach(p => {
+              const ph = getArtboardHeight(p) + 32;
+              if (p.x < wx2 && p.x + p.width > wx1 && p.y < wy2 && p.y + ph > wy1) next.add(p.id);
+            });
+            selectedIds = next;
+            updateSelectionUI();
+          };
+          const onUp = () => {
+            marqueeEl.style.display = 'none';
+            if (!moved && !e.shiftKey) { selectedIds.clear(); updateSelectionUI(); }
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onUp);
+          };
+          window.addEventListener('pointermove', onMove);
+          window.addEventListener('pointerup', onUp);
+        }
       });
 
       viewport.addEventListener('wheel', (e) => {
         e.preventDefault();
-        if (e.ctrlKey || e.metaKey) {
-          const factor = e.deltaY < 0 ? 1.08 : 0.92;
-          const next = Math.min(2, Math.max(0.18, scale * factor));
-          const mx = e.clientX, my = e.clientY;
-          panX = mx - (mx - panX) * (next / scale);
-          panY = my - (my - panY) * (next / scale);
-          scale = next;
-        } else {
-          panX -= e.deltaX;
-          panY -= e.deltaY;
-        }
-        applyTransform();
+        if (e.ctrlKey || e.metaKey) zoomAt(e.deltaY < 0 ? 1.09 : 0.91, e.clientX, e.clientY);
+        else { panX -= e.deltaX; panY -= e.deltaY; applyTransform(); }
       }, { passive: false });
 
-      /* Figma-Style Prototype Player */
+      /* Prototype Player */
       const presentOverlay = document.getElementById('presentOverlay');
       const presentFrameWrap = document.getElementById('presentFrameWrap');
       const pIframe = document.getElementById('pIframe');
@@ -610,22 +1317,13 @@
       function resolvePageIndex(target) {
         if (typeof target === 'number') return target;
         const clean = String(target || '').replace(/^\.\/pages\//, '').replace(/^\.\//, '').replace(/\.html$/, '');
-        return pages.findIndex(p =>
-          p.id === target ||
-          p.id === clean ||
-          p.file === target ||
-          p.file.endsWith('/' + clean + '.html')
-        );
+        return pages.findIndex(p => p.id === target || p.id === clean || p.file === target || p.file.endsWith('/' + clean + '.html'));
       }
-
       function openPresent(idx, resetHistory = false) {
         if (!pages.length) return;
         const nextIdx = Math.max(0, Math.min(pages.length - 1, idx));
-        if (resetHistory) {
-          navHistory = [];
-        } else if (presentOverlay.classList.contains('open') && nextIdx !== presentIdx) {
-          navHistory.push(presentIdx);
-        }
+        if (resetHistory) navHistory = [];
+        else if (presentOverlay.classList.contains('open') && nextIdx !== presentIdx) navHistory.push(presentIdx);
         presentIdx = nextIdx;
         const p = pages[presentIdx];
         pTitle.textContent = p.title;
@@ -638,84 +1336,113 @@
         document.getElementById('pBack').style.opacity = navHistory.length ? '1' : '0.45';
         presentOverlay.classList.add('open');
       }
-
       function goBackPresent() {
         if (!navHistory.length) return;
-        const prevIdx = navHistory.pop();
-        presentIdx = prevIdx;
+        presentIdx = navHistory.pop();
         const p = pages[presentIdx];
         pTitle.textContent = p.title;
         presentFrameWrap.classList.toggle('mobile-bezel', p.device === 'mobile');
         pIframe.src = p.file;
         document.getElementById('pBack').style.opacity = navHistory.length ? '1' : '0.45';
       }
-
-      function flashPresentHotspots() {
-        try { pIframe.contentWindow?.postMessage({ type: 'canvas:flash-hotspots' }, '*'); } catch {}
-      }
-
-      function closePresent() {
-        presentOverlay.classList.remove('open');
-        pIframe.src = 'about:blank';
-        navHistory = [];
-      }
+      function flashPresentHotspots() { try { pIframe.contentWindow?.postMessage({ type: 'canvas:flash-hotspots' }, '*'); } catch {} }
+      function closePresent() { presentOverlay.classList.remove('open'); pIframe.src = 'about:blank'; navHistory = []; }
 
       window.addEventListener('message', (e) => {
         const msg = e.data;
         if (!msg || typeof msg !== 'object') return;
         if (msg.type === 'canvas:goto') {
           const idx = resolvePageIndex(msg.target);
-          if (idx === -1) { showToast('Target screen not found: ' + msg.target); return; }
+          if (idx === -1) return;
           if (presentOverlay.classList.contains('open')) openPresent(idx, false);
           else { focusPage(pages[idx]); showToast('→ ' + pages[idx].title); }
-        } else if (msg.type === 'canvas:back') {
-          if (presentOverlay.classList.contains('open')) goBackPresent();
-        }
+        } else if (msg.type === 'canvas:back' && presentOverlay.classList.contains('open')) goBackPresent();
       });
 
       presentOverlay.addEventListener('click', (e) => {
-        if (e.target === presentOverlay || e.target === document.getElementById('presentStage')) {
-          flashPresentHotspots();
-        }
+        if (e.target === presentOverlay || e.target === document.getElementById('presentStage')) flashPresentHotspots();
       });
 
       function buildManifestSource() {
         const clean = pages.map(p => ({
-          id: p.id, title: p.title, file: p.file,
-          width: p.width, height: p.height, device: p.device,
-          links: p.links, x: p.x, y: p.y
+          id: p.id, title: p.title, file: p.file, width: p.width, height: p.height,
+          device: p.device, links: p.links, x: p.x, y: p.y
         }));
-        return `// Ordered page registry & prototype links for canvas.html\nwindow.CANVAS_CONFIG = ${JSON.stringify(DEFAULT_CONFIG, null, 2)};\nwindow.CANVAS_MANIFEST = ${JSON.stringify(clean, null, 2)};\n`;
+        return `// Ordered screens & prototype links for HTML Artifact\nwindow.CANVAS_CONFIG = ${JSON.stringify(DEFAULT_CONFIG, null, 2)};\nwindow.CANVAS_MANIFEST = ${JSON.stringify(clean, null, 2)};\n`;
       }
 
-      /* Wire Toolbar Controls */
-      document.getElementById('modeArrange').onclick = () => setMode(false);
-      document.getElementById('modeInteract').onclick = () => setMode(true);
-      document.getElementById('toggleFlows').onclick = (e) => {
-        showFlows = !showFlows;
-        e.currentTarget.classList.toggle('active', showFlows);
-        renderFlows();
-      };
+      /* Wire Toolbar, Dock & Export Menu */
+      document.getElementById('toolSelect').onclick = () => setTool('select');
+      document.getElementById('toolHand').onclick = () => setTool('hand');
+      document.getElementById('toolInteract').onclick = () => setTool('interact');
+      document.getElementById('toolInspect').onclick = () => setTool('inspect');
+      document.getElementById('toolComment').onclick = () => setTool('comment');
+      document.getElementById('closeInspect').onclick = () => setTool('select');
+      document.getElementById('toggleFullPage').onclick = toggleFullPage;
+      document.getElementById('toggleFlows').onclick = (e) => { showFlows = !showFlows; e.currentTarget.classList.toggle('active', showFlows); renderFlows(); };
       document.getElementById('arrangeRow').onclick = () => arrangeRow(true);
       document.getElementById('arrangeGrid').onclick = () => arrangeGrid(true);
+      document.getElementById('alignTop').onclick = () => {
+        const sel = pages.filter(p => selectedIds.has(p.id));
+        if (sel.length < 2) return;
+        const minY = Math.min(...sel.map(p => p.y));
+        sel.forEach(p => { p.y = minY; });
+        persist(); renderAll(); showToast('Aligned top edges');
+      };
+      document.getElementById('alignMid').onclick = () => {
+        const sel = pages.filter(p => selectedIds.has(p.id));
+        if (sel.length < 2) return;
+        const midY = sel.reduce((a, p) => a + p.y + getArtboardHeight(p) / 2, 0) / sel.length;
+        sel.forEach(p => { p.y = Math.round(midY - getArtboardHeight(p) / 2); });
+        persist(); renderAll(); showToast('Aligned vertical centers');
+      };
+      document.getElementById('distH').onclick = () => {
+        const sel = pages.filter(p => selectedIds.has(p.id)).sort((a, b) => a.x - b.x);
+        if (sel.length < 2) return;
+        let cx = sel[0].x;
+        const baseY = sel[0].y;
+        sel.forEach(p => { p.x = cx; p.y = baseY; cx += p.width + 80; });
+        persist(); renderAll(); showToast('Tidied with 80px spacing');
+      };
       document.getElementById('fitAll').onclick = fitAll;
-      document.getElementById('zoomIn').onclick = () => { scale = Math.min(2, scale + 0.12); applyTransform(); };
-      document.getElementById('zoomOut').onclick = () => { scale = Math.max(0.2, scale - 0.12); applyTransform(); };
-      document.getElementById('figmaBtn').onclick = () => window.open('./figma-board.html', '_blank');
+      document.getElementById('zoomIn').onclick = () => zoomAt(1.18);
+      document.getElementById('zoomOut').onclick = () => zoomAt(0.84);
+      zoomLabel.onclick = () => setZoomExact(1);
+      document.getElementById('exportMenuBtn').onclick = (e) => { e.stopPropagation(); exportMenu.classList.toggle('open'); };
+      document.getElementById('exPdfDeck').onclick = () => { exportMenu.classList.remove('open'); openPrintablePdf(true); };
+      document.getElementById('exPdfRaw').onclick = () => { exportMenu.classList.remove('open'); openPrintablePdf(false); };
+      document.getElementById('exShareHtml').onclick = () => { exportMenu.classList.remove('open'); downloadShareHtml(); };
+      document.getElementById('exFigmaBoard').onclick = () => { exportMenu.classList.remove('open'); window.open('./figma-board.html', '_blank'); };
+      document.getElementById('exTokensJson').onclick = () => { exportMenu.classList.remove('open'); downloadTokensJson(); };
+      document.getElementById('exCommentsJson').onclick = () => {
+        exportMenu.classList.remove('open');
+        downloadFile('comments.json', JSON.stringify(comments, null, 2), 'application/json');
+        showToast(`Exported ${comments.length} comment(s)`);
+      };
+      document.getElementById('exManifest').onclick = () => {
+        exportMenu.classList.remove('open');
+        navigator.clipboard?.writeText(buildManifestSource());
+        showToast('Copied pages-manifest.js');
+      };
+      document.getElementById('exCliCmd').onclick = () => {
+        exportMenu.classList.remove('open');
+        const cmd = 'node ~/.gemini/config/skills/html-artifact/scripts/export.mjs . --all';
+        navigator.clipboard?.writeText(cmd);
+        showToast('Copied CLI export command');
+      };
+
       document.getElementById('reloadAll').onclick = () => {
-        if (interactMode) {
+        if (activeTool === 'interact') {
           document.querySelectorAll('.artboard iframe').forEach((f, idx) => {
             const p = pages[idx];
             if (p) f.src = p.file + (p.file.includes('?') ? '&' : '?') + '_r=' + Date.now();
           });
           showToast('Reloaded live iframes');
-        } else {
-          location.reload();
-        }
+        } else location.reload();
       };
       document.getElementById('presentBtn').onclick = () => {
-        const idx = Math.max(0, pages.findIndex(p => p.id === selectedId));
-        openPresent(idx, true);
+        const [firstSel] = [...selectedIds];
+        openPresent(Math.max(0, pages.findIndex(p => p.id === firstSel)), true);
       };
       document.getElementById('pBack').onclick = goBackPresent;
       document.getElementById('pRestart').onclick = () => openPresent(0, true);
@@ -727,39 +1454,109 @@
         const h = document.documentElement;
         h.dataset.theme = h.dataset.theme === 'dark' ? 'light' : 'dark';
       };
-      document.getElementById('resetLayout').onclick = () => {
-        localStorage.removeItem(STORAGE_KEY);
-        pages = loadPages();
-        renderAll();
-        fitAll();
-        showToast('Layout reset');
-      };
-      document.getElementById('exportManifest').onclick = () => {
-        const src = buildManifestSource();
-        navigator.clipboard?.writeText(src).then(
-          () => showToast('Copied pages-manifest.js'),
-          () => showToast('Manifest logged to console')
-        );
-      };
 
+      const helpModal = document.getElementById('helpModal');
+      document.getElementById('helpBtn').onclick = () => helpModal.classList.toggle('open');
+      document.getElementById('closeHelp').onclick = () => helpModal.classList.remove('open');
+      helpModal.onclick = (e) => { if (e.target === helpModal) helpModal.classList.remove('open'); };
+
+      /* Complete Figma Keyboard Shortcuts */
       window.addEventListener('keydown', (e) => {
-        if (presentOverlay.classList.contains('open')) {
-          if (e.key === 'Escape') closePresent();
-          if (e.key === 'ArrowRight') openPresent(presentIdx + 1, false);
-          if (e.key === 'ArrowLeft') openPresent(presentIdx - 1, false);
-          if (e.key === 'Backspace') goBackPresent();
-          if (e.key === 'h' || e.key === 'H') flashPresentHotspots();
+        if (e.key === 'Alt') { altHeld = true; renderMeasurements(); }
+        if (e.code === 'Space' && !e.repeat && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
+          e.preventDefault(); spaceHeld = true; viewport.classList.add('hand-tool'); return;
+        }
+        if (helpModal.classList.contains('open')) {
+          if (e.key === 'Escape' || e.key === '?') helpModal.classList.remove('open');
           return;
         }
-        if (e.target.tagName === 'INPUT') return;
-        if (e.key === 'f' || e.key === 'F') fitAll();
-        if (e.key === 'r' || e.key === 'R') document.getElementById('reloadAll').click();
-        if (e.key === 'p' || e.key === 'P') document.getElementById('presentBtn').click();
-        if (e.key === 'l' || e.key === 'L') document.getElementById('toggleFlows').click();
+        if (presentOverlay.classList.contains('open')) {
+          if (e.key === 'Escape') closePresent();
+          else if (e.key === 'ArrowRight') openPresent(presentIdx + 1, false);
+          else if (e.key === 'ArrowLeft') openPresent(presentIdx - 1, false);
+          else if (e.key === 'Backspace') goBackPresent();
+          else if (e.key === 'h' || e.key === 'H') flashPresentHotspots();
+          else if (e.key === 'r' || e.key === 'R') openPresent(0, true);
+          return;
+        }
+        if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+
+        if ((e.ctrlKey || e.metaKey) && e.key === '\\') {
+          e.preventDefault(); document.body.classList.toggle('ui-hidden');
+          showToast(document.body.classList.contains('ui-hidden') ? 'UI Hidden (Ctrl+\\)' : 'UI Visible'); return;
+        }
+        if (((e.ctrlKey || e.metaKey) && e.key === '0') || (e.shiftKey && (e.code === 'Digit0' || e.key === ')'))) {
+          e.preventDefault(); setZoomExact(1); showToast('Zoom 100%'); return;
+        }
+        if (e.shiftKey && (e.code === 'Digit1' || e.key === '!')) { e.preventDefault(); fitAll(); return; }
+        if (e.shiftKey && (e.code === 'Digit2' || e.key === '@')) { e.preventDefault(); fitSelection(); return; }
+        if (e.shiftKey && (e.key === 'F' || e.key === 'f')) { e.preventDefault(); toggleFullPage(); return; }
+        if (e.shiftKey && (e.key === 'R' || e.key === 'r')) {
+          e.preventDefault(); showFolds = !showFolds;
+          document.body.classList.toggle('show-folds', showFolds);
+          document.body.classList.toggle('show-rulers', showFolds); return;
+        }
+        if (e.shiftKey && (e.key === 'G' || e.key === 'g')) { e.preventDefault(); showGrid = !showGrid; viewport.classList.toggle('no-grid', !showGrid); return; }
+        if (e.shiftKey && (e.key === 'E' || e.key === 'e')) { e.preventDefault(); document.getElementById('toggleFlows').click(); return; }
+        if ((e.key === 'n' || e.key === 'N') && !e.ctrlKey && !e.metaKey) {
+          e.preventDefault(); if (!pages.length) return;
+          const [curId] = [...selectedIds]; const cur = pages.findIndex(p => p.id === curId);
+          focusPage(pages[(cur + (e.shiftKey ? -1 : 1) + pages.length) % pages.length]); return;
+        }
+        if (e.key === 'Tab') {
+          e.preventDefault(); if (!pages.length) return;
+          const [curId] = [...selectedIds]; const cur = pages.findIndex(p => p.id === curId);
+          selectedIds = new Set([pages[(cur + (e.shiftKey ? -1 : 1) + pages.length) % pages.length].id]);
+          updateSelectionUI(); return;
+        }
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key) && selectedIds.size) {
+          e.preventDefault();
+          const step = e.shiftKey ? 10 : 1;
+          const dx = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0;
+          const dy = e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0;
+          pages.forEach(p => {
+            if (!selectedIds.has(p.id)) return;
+            p.x += dx; p.y += dy;
+            const el = artboardsLayer.querySelector(`.artboard[data-id="${p.id}"]`);
+            if (el) { el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; }
+          });
+          renderFlows(); persist(); return;
+        }
+
+        if (e.key === 'v' || e.key === 'V') setTool('select');
+        else if (e.key === 'h' || e.key === 'H') setTool('hand');
+        else if (e.key === 'i' || e.key === 'I') setTool('interact');
+        else if (e.key === 'd' || e.key === 'D') setTool('inspect');
+        else if (e.key === 'c' || e.key === 'C') setTool('comment');
+        else if (e.key === '=' || e.key === '+') zoomAt(1.18);
+        else if (e.key === '-') zoomAt(0.84);
+        else if (e.key === 'f' || e.key === 'F') fitAll();
+        else if (e.key === 'l' || e.key === 'L') document.getElementById('toggleFlows').click();
+        else if (e.key === 'p' || e.key === 'P') document.getElementById('presentBtn').click();
+        else if (e.key === 'r' || e.key === 'R') document.getElementById('reloadAll').click();
+        else if (e.key === '?') helpModal.classList.toggle('open');
+        else if (e.key === 'Escape') {
+          exportMenu.classList.remove('open');
+          pinPopover.classList.remove('open');
+          selectedIds.clear(); updateSelectionUI();
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        if (e.key === 'Alt') { altHeld = false; renderMeasurements(); }
+        if (e.code === 'Space') { spaceHeld = false; viewport.classList.toggle('hand-tool', activeTool === 'hand'); }
       });
 
       renderAll();
-      fitAll();
+      requestAnimationFrame(fitAll);
+
+      /* Auto live-reload when served via scripts/serve.mjs */
+      if (location.protocol.startsWith('http')) {
+        try {
+          const es = new EventSource('/__ha_events');
+          es.onmessage = (ev) => { if (ev.data === 'reload') location.reload(); };
+        } catch {}
+      }
     })();
   </script>
 </body>
