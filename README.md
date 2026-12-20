@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="./assets/html-artifact-banner.png" alt="html-artifact — Figma-Grade HTML Studio" width="760" />
+</p>
+
 # html-artifact
 
 Figma-grade pure **HTML5 / CSS / vanilla ES6 JS** design, prototyping, live-preview & export studio skill for AI agents — **zero React, zero Vite, zero npm, zero build steps**.

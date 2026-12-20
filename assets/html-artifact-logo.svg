@@ -1,0 +1,49 @@
+<svg width="260" height="52" viewBox="0 0 260 52" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="html-artifact">
+  <defs>
+    <linearGradient id="ha_prism_l" x1="4" y1="10" x2="22" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="55%" stop-color="#8B5CF6"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="ha_prism_c" x1="22" y1="4" x2="54" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="48%" stop-color="#A855F7"/>
+      <stop offset="100%" stop-color="#FB7142"/>
+    </linearGradient>
+    <linearGradient id="ha_prism_r" x1="54" y1="10" x2="72" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="55%" stop-color="#FB7142"/>
+      <stop offset="100%" stop-color="#8B5CF6"/>
+    </linearGradient>
+    <linearGradient id="ha_layer" x1="27" y1="18" x2="49" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#67E8F9" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#A855F7" stop-opacity="0.75"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Left HTML angle bracket < -->
+  <path d="M18 14L6 26L18 38" stroke="url(#ha_prism_l)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Right HTML angle bracket > -->
+  <path d="M58 14L70 26L58 38" stroke="url(#ha_prism_r)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Central isometric hexagon frame -->
+  <path d="M38 5L52 13V39L38 47L24 39V13L38 5Z" stroke="url(#ha_prism_c)" stroke-width="2.6" stroke-linejoin="round" fill="rgba(56,189,248,0.08)"/>
+
+  <!-- Stacked isometric artboard layers inside -->
+  <path d="M38 17L47 22L38 27L29 22L38 17Z" fill="url(#ha_layer)" stroke="#E0F2FE" stroke-width="0.9" stroke-linejoin="round"/>
+  <path d="M29.5 26.2L38 31L46.5 26.2" stroke="#38BDF8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.85"/>
+  <path d="M29.5 30.2L38 35L46.5 30.2" stroke="#A855F7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.85"/>
+
+  <!-- Figma selection anchor handles -->
+  <rect x="36" y="3" width="4" height="4" rx="0.8" fill="#FFFFFF" stroke="#38BDF8" stroke-width="1"/>
+  <rect x="36" y="45" width="4" height="4" rx="0.8" fill="#FFFFFF" stroke="#38BDF8" stroke-width="1"/>
+  <rect x="50" y="11" width="4" height="4" rx="0.8" fill="#FFFFFF" stroke="#FB7142" stroke-width="1"/>
+  <rect x="22" y="11" width="4" height="4" rx="0.8" fill="#FFFFFF" stroke="#A855F7" stroke-width="1"/>
+  <rect x="50" y="37" width="4" height="4" rx="0.8" fill="#FFFFFF" stroke="#FB7142" stroke-width="1"/>
+  <rect x="22" y="37" width="4" height="4" rx="0.8" fill="#FFFFFF" stroke="#A855F7" stroke-width="1"/>
+
+  <!-- Wordmark: # html-artifact -->
+  <text x="84" y="34" font-family="'Plus Jakarta Sans', system-ui, -apple-system, sans-serif" font-size="22" font-weight="800" letter-spacing="-0.03em">
+    <tspan fill="#22D3EE">#</tspan><tspan fill="#FFFFFF"> html-artifact</tspan>
+  </text>
+</svg>
